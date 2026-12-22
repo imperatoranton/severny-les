@@ -62322,17 +62322,23 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         if (gp) {
           const b = (i) => gp.buttons[i]?.value || 0;
-          const press = (i) => b(i) > 0.5 && !gamepadLast[i];
+          const held = (i) => gp.buttons[i]?.pressed || b(i) > 0.5;
+          const press = (i) => held(i) && !gamepadLast[i];
           if (press(9)) pause();
           else if (press(3)) restartGrid();
           else if (mode === "crash" && press(0)) restartGrid();
           else if (press(1)) driverWipe();
           gamepadLast = gp.buttons.map((bt) => bt.value > 0.5);
-          const v = gp.axes[0] || 0;
+          let v = gp.axes[0] || 0;
+          if (!gp.mapping && gp.axes.length > 2 && abs(v) < 0.12) v = gp.axes[2] || v;
           a = Math.sign(v) * sat((abs(v) - 0.092) / 0.908);
-          gas = b(7);
-          brake = b(6);
-          hand = b(5);
+          if (held(14) || held(13)) a = -1;
+          else if (held(15) || held(16)) a = 1;
+          const rightTrigger = gp.axes[5];
+          const leftTrigger = gp.axes[2];
+          gas = max(b(7), b(5), Number.isFinite(rightTrigger) ? sat((rightTrigger + 1) * 0.5) : 0);
+          brake = max(b(6), b(4), Number.isFinite(leftTrigger) ? sat((leftTrigger + 1) * 0.5) : 0);
+          hand = max(b(0), b(5));
           if (waitForTriggers) {
             if (gas <= 0.05 && brake <= 0.05) waitForTriggers = false;
             else gas = brake = 0;
