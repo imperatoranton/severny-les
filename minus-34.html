@@ -45,7 +45,35 @@ svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-wi
 #actions #full{width:37px;padding:0}
 #actions #motor{width:36px;padding:0}
 #motor[aria-pressed=true]{color:var(--accent)}
-#carToggle,#dayToggle{font-weight:600;white-space:nowrap}body.dayMode #actions button{background:#f4f7facc;color:#17202a;border-color:#17202a33}body.dayMode #authorProfile{color:#17202a;background:#f4f7fa99;border-radius:9px}body.dayMode #hud,body.dayMode #hud *{color:#17202a!important;text-shadow:0 1px 6px #ffffffcc}body.dayMode #line{background:#17202a33}@media(max-width:720px){#actions{gap:5px}#carToggle,#dayToggle{padding:0 8px;font-size:12px}}
+#carToggle,#dayToggle{display:none!important}
+#setupMenu{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,3.6vh);z-index:6;display:none;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 20px);pointer-events:auto}
+body.home:not(.driverPage) #setupMenu{display:flex}
+.setupGroup{display:flex;align-items:center;gap:6px;background:#0c1118d9;border:1px solid #ffffff33;border-radius:16px;padding:7px;backdrop-filter:blur(14px);box-shadow:0 10px 34px #0008}
+.setupGroup>span{color:#aeb8c2;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:0 6px}
+.setupBtn{height:50px;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:6px 14px;border-radius:11px;background:#ffffff12;border:1px solid #ffffff2b;color:#f5f7fa;text-align:left}
+.setupBtn b{font-size:15px;line-height:1.1}
+.setupBtn small{color:#b9c2cc;font-size:11px;line-height:1.1}
+.setupBtn:hover{background:#ffffff26}
+.setupBtn.active,.setupBtn[aria-pressed=true]{background:#f5f7fa;color:#12181f;border-color:#f5f7fa}
+.setupBtn.active small,.setupBtn[aria-pressed=true] small{color:#4b5563}
+body.dayMode #intro{background:linear-gradient(180deg,#0a111acc,transparent 30%,transparent 58%,#0a111ad9)}
+body.dayMode #intro h1,body.dayMode .north #chooseMode button{color:#fff;text-shadow:0 2px 16px #000,0 1px 3px #000}
+body.dayMode #driverDock{background:#0c1118c9;border:1px solid #ffffff33;border-radius:999px;padding:4px 10px;backdrop-filter:blur(12px)}
+body.dayMode #driverDock button{color:#f5f7fa;text-shadow:none}
+body.dayMode #actions button,body.dayMode #scalePicker{background:#0c1118d9;color:#f5f7fa;border-color:#ffffff40}
+body.dayMode #actions button:hover,body.dayMode #scalePicker:hover{background:#1b2531e6}
+body.dayMode #authorProfile{color:#f5f7fa;background:#0c1118b8;border-radius:9px;padding:4px 8px}
+body.dayMode :is(#distance,#speedo,#status,#note,#toast,#hudHint,#musicHint){background:#0c1118c4;color:#fff;border-radius:12px;padding:6px 10px;text-shadow:none;backdrop-filter:blur(10px)}
+body.dayMode #hud *{color:#fff;text-shadow:none}
+body.dayMode #line{background:#ffffff55}
+body.dayMode kbd{background:#ffffff1f;border-color:#ffffff55;color:#fff}
+body.dayMode #chooseMode{background:#0c1118c9;border:1px solid #ffffff33;border-radius:16px;padding:8px 18px;backdrop-filter:blur(12px)}
+body.dayMode #chooseMode button{color:#d7dee6;text-shadow:none}
+body.dayMode #chooseMode button[aria-pressed=true]{color:#ffb59f}
+body.dayMode #languageButton,body.dayMode #driverNote,body.dayMode #touch button{background:#0c1118c9;color:#f5f7fa;border-color:#ffffff40;text-shadow:none;backdrop-filter:blur(10px)}
+body.dayMode #driverNote{border-radius:999px;padding:5px 12px}
+body.dayMode .menu,body.dayMode #pause .menu{background:#0d1219f2;color:#f5f7fa}
+@media(max-width:720px){#setupMenu{bottom:10px;gap:6px}.setupGroup{padding:5px;border-radius:13px}.setupGroup>span{display:none}.setupBtn{height:44px;padding:5px 10px}.setupBtn b{font-size:13px}.setupBtn small{font-size:10px}}
 
 @media(max-width:355px){body.drive #distance{width:137px}body.drive #meters span{display:none}#actions{gap:4px}}
 .btnLabel{font-weight:550}
@@ -2304,6 +2332,7 @@ const phoneText={
   </div>
  </div>
 </section>
+<section id="setupMenu" aria-label="Выбор машины и времени суток"><div class="setupGroup"><span>Машина</span><button id="carBmw" class="setupBtn" aria-pressed="false"><b>BMW E34</b><small>стандартная</small></button><button id="carVaz" class="setupBtn" aria-pressed="false"><b>ВАЗ-2107</b><small>MOMO · гидроручник</small></button></div><div class="setupGroup"><span>Время</span><button id="timeNight" class="setupBtn" aria-pressed="false"><b>☾ Ночь</b><small>фары и фонари</small></button><button id="timeDay" class="setupBtn" aria-pressed="false"><b>☀ День</b><small>зимнее солнце</small></button></div></section>
 <section id="pause" hidden><div class="menu">
 <div id="pauseMode" class="tag">−34° &nbsp; / &nbsp; 2,5 км</div><h2 id="menuTitle">Пауза</h2>
 <div class="row"><button id="resume" class="primary">Продолжить</button><button id="repeat" title="С начала · R">На старт</button></div>
@@ -52237,9 +52266,11 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       let f = sat((x - a) / (b - a));
       return f * f * (3 - 2 * f);
     };
-    const gearRatios = [0, 11.45, 7.36, 5.09, 3.98, 3.1];
-    const topSpeedKmh = 150;
-    const upshiftRpm = [0, 5300, 5300, 5300, 4750];
+    const carSpecs = {
+      bmw: { mass: 1445, ratios: [0, 11.45, 7.36, 5.09, 3.98, 3.1], top: 150, upshift: [0, 5300, 5300, 5300, 4750], torque: 195, cap: 5500, idle: 870, redline: 6750 },
+      vaz2107: { mass: 1060, ratios: [0, 15.08, 8.63, 5.59, 4.10, 3.37], top: 132, upshift: [0, 5600, 5600, 5400, 5000], torque: 112, cap: 4300, idle: 820, redline: 6000 }
+    };
+    const carSpec = () => carSpecs[selectedCar] || carSpecs.bmw;
     function roadAttitude(c) {
       const cb = cos(c.body), sb = sin(c.body);
       let front = 0, rear = 0, right = 0;
@@ -52578,7 +52609,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         wakeAge: 0,
         speed: rolling,
         u: rolling,
-        rpm: rolling * 30.15 * gearRatios[1]
+        rpm: rolling * 30.15 * carSpec().ratios[1]
       });
     }
     function stepCar(c, input, h2) {
@@ -52592,7 +52623,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         c.wakeAge = min(2, c.wakeAge + h2);
         if (c.wakeAge < 0.62) input = { steer: 0, brake: 0, throttle: 0, handbrake: 0, assist: input.assist };
       }
-      const mass = driveMass, spd = c.speed;
+      const mass = carSpec().mass, spd = c.speed;
       if (c.crashing) input = { brake: 0.32, steer: c.steerInput, throttle: 0 };
       c.t += h2;
       c.wait = max(0, c.wait - h2);
@@ -52625,13 +52656,13 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         if (c.shift >= 0.5) c.gear = c.nextGear;
         if (c.shift >= 1) c.shift = -1;
       } else if (c.gear > 0 && !c.wait) {
-        if (c.gear < 5 && spd * 30.15 * gearRatios[c.gear] > upshiftRpm[c.gear]) shiftTo(c, c.gear + 1);
-        else if (c.gear > 1 && spd * 30.15 * gearRatios[c.gear - 1] < 3560) shiftTo(c, c.gear - 1);
+        if (c.gear < 5 && spd * 30.15 * carSpec().ratios[c.gear] > carSpec().upshift[c.gear]) shiftTo(c, c.gear + 1);
+        else if (c.gear > 1 && spd * 30.15 * carSpec().ratios[c.gear - 1] < (selectedCar === 'vaz2107' ? 3000 : 3560)) shiftTo(c, c.gear - 1);
       }
       const reverse = c.gear < 0;
       c.gas = respond(c.gas, throttle, throttle > c.gas ? 7 : 13, h2);
       c.brake = respond(c.brake, braking, 16, h2);
-      c.hand = respond(c.hand, sat(+input.handbrake || 0), input.handbrake ? 20 : 11, h2);
+      c.hand = respond(c.hand, sat(+input.handbrake || 0), input.handbrake ? (selectedCar === 'vaz2107' ? 34 : 20) : (selectedCar === 'vaz2107' ? 18 : 11), h2);
       const fast = smoothEdge(18.9, 25, c.u);
       const coasting = fast * (1 - smoothEdge(0.04, 0.55, c.gas)) * (1 - c.brake) * (1 - c.hand);
       c.frontSet = respond(c.frontSet, coasting, coasting > c.frontSet ? 10 : 2.08, h2);
@@ -52651,7 +52682,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       const sustainedCatch = smoothEdge(0.38, 0.87, slideSide * c.steerInput);
       const digitalRate = raw === 0 ? 10 + 3.8 * recovery + 5.3 * manualCatch : (raw * c.steerInput < 0 ? 14 : 5.2) + recovery * 3.55 + manualCatch * (2.35 + 5.9 * sustainedCatch);
       c.steerInput = respond(c.steerInput, raw, (input.digital ? digitalRate : 18 + 4 * manualCatch) * (1 - 0.18 * easeIn), h2);
-      const low = smoothEdge(0.5, 7, spd), maxLock = 0.066 + 0.497 / (1 + 0.012 * spd * spd);
+      const low = smoothEdge(0.5, 7, spd), maxLock = (0.066 + 0.497 / (1 + 0.012 * spd * spd)) * (selectedCar === 'vaz2107' ? 1.12 : 1);
       const slipHelp = input.assist === false || reverse ? 0 : low;
       const desiredAssist = slipHelp * driveClamp(0.66 * c.beta - 0.096 * c.yawRate, -0.36, 0.36) * smoothEdge(0.028, 0.22, abs(c.beta) + abs(c.yawRate) * 0.09);
       c.correct = respond(c.correct, desiredAssist * (1 - drift * (0.2 - 0.155 * c.gas)), 10, h2);
@@ -52715,7 +52746,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       if (input.handbrake > 0.08) c.hbTap = max(c.hbTap, 0.279 - 0.125 * c.hbPhase);
       c.hbTap = max(0, c.hbTap - h2);
       const grabbing = c.hbTap > 0 || input.handbrake > 0.08;
-      c.hbPhase = driveClamp(c.hbPhase + h2 * (grabbing ? c.hbPhase < 1 ? 6.85 : 9.6 : c.hbPhase > 1 ? -10.6 : -5.85), 0, 2);
+      c.hbPhase = driveClamp(c.hbPhase + h2 * (selectedCar === 'vaz2107' ? 1.35 : 1) * (grabbing ? c.hbPhase < 1 ? 6.85 : 9.6 : c.hbPhase > 1 ? -10.6 : -5.85), 0, 2);
       c.hbReach = smoothEdge(0, 1, c.hbPhase);
       c.hbLift = smoothEdge(1, 2, c.hbPhase);
       const hold = c.hbReach > 0 || c.shift >= 0;
@@ -52727,12 +52758,12 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       if (c.leftHold > 0) c.leftGrip = driveClamp(c.leftGrip - rimStep, -1.67, 1.72);
       else c.leftGrip = gripPose(c.angle, -1, 0).pitch;
       const turn = c.delta, cb = cos(c.body), sb = sin(c.body);
-      const ratio = reverse ? 10.3 : gearRatios[c.gear], cut = c.shift < 0 ? 1 : 1 - 0.73 * bell(c.shift, 0.49, 0.195);
+      const ratio = reverse ? (selectedCar === 'vaz2107' ? 12.4 : 10.3) : carSpec().ratios[c.gear], cut = c.shift < 0 ? 1 : 1 - 0.73 * bell(c.shift, 0.49, 0.195);
       const rearSpin = 0.5 * (c.wheels[2].rolling + c.wheels[3].rolling);
-      c.rpm = respond(c.rpm, max(860 + sin(c.t * 11) * 14, min(6750, abs(rearSpin) * 30.15 * ratio + max(0, 1 - spd / 6) * c.gas * 1660)), 14, h2);
-      const torque = 195 + 43 * bell(c.rpm, 3900, 1880) - 36 * smoothEdge(5450, 6500, c.rpm);
-      const limiter = reverse ? 1 - smoothEdge(4.1, 7, spd) : 1 - smoothEdge(topSpeedKmh - 3, topSpeedKmh + 3, spd * 3.6);
-      const drive = (reverse ? -1 : 1) * min(5500, torque * ratio * 0.89 / 0.318) * c.gas * cut * limiter * (1 - 0.98 * c.hand) * (1 - 0.9 * c.brake) * (1 + max(0.5 * c.exitDrive, 0.38 * pull));
+      c.rpm = respond(c.rpm, max(carSpec().idle + sin(c.t * 11) * 14, min(carSpec().redline, abs(rearSpin) * 30.15 * ratio + max(0, 1 - spd / 6) * c.gas * 1660)), 14, h2);
+      const torque = carSpec().torque + (selectedCar === 'vaz2107' ? 16 * bell(c.rpm, 3400, 1500) - 22 * smoothEdge(5000, 5900, c.rpm) : 43 * bell(c.rpm, 3900, 1880) - 36 * smoothEdge(5450, 6500, c.rpm));
+      const limiter = reverse ? 1 - smoothEdge(4.1, 7, spd) : 1 - smoothEdge(carSpec().top - 3, carSpec().top + 3, spd * 3.6);
+      const drive = (reverse ? -1 : 1) * min(carSpec().cap, torque * ratio * 0.89 / 0.318) * c.gas * cut * limiter * (1 - 0.98 * c.hand) * (1 - 0.9 * c.brake) * (1 + max(0.5 * c.exitDrive, 0.38 * pull));
       const slideBrake = reverse || c.crashing || c.brake < 1e-4 || input.handbrake > 0.08 ? 0 : c.brake * smoothEdge(36, 60, spd * 3.6) * smoothEdge(0.102, 0.28, abs(c.beta)) * (1 - smoothEdge(0.04, 0.55, c.hand)) * smoothEdge(-0.8, 0, c.u / max(spd, 1));
       let brakeSupport = 0;
       let F = 0, L = 0, M = 0, rough = 0, bank = 0, compression = 0, weight = 0;
@@ -56493,6 +56524,7 @@ vec4 wipeMarks(vec2 p){
     }
     const driverAxisX = -0.05;
     function buildInterior() {
+      const bmwOnly = [];
       const c = cabin, mat = (color, roughness = 0.44, metalness = 0.02, extras = {}) => new T.MeshStandardMaterial({ color, roughness, metalness, ...extras });
       const finish = cabinFinish(T);
       const rubber = finish(mat(1184532, 0.734), [0.118, 0.088, 0.062, 0.16]), black = mat(592137, 0.91), silver = finish(mat(9145224, 0.342, 0.64), [0.061, 0.012, 0.017, 0.127]), steel = finish(mat(3421236, 0.322, 0.53), [0.068, 0.022, 0.028, 0.157]), trim = finish(mat(1775896, 0.546), [0.122, 0.087, 0.078, 0.247], [0.94, 0.76, 0]), plastic = finish(mat(2237222, 0.62), [0.113, 0.13, 0.087, 0.19], [0.48, 0.5, 0]), cloth = mat(3157293, 0.89);
@@ -56508,9 +56540,9 @@ vec4 wipeMarks(vec2 p){
         a.rotation.x = rx;
         return a;
       }
-      if (phoneLayout) box(c, black, 0.326, 0.466, -0.937, 1.63, 0.69, 0.27, 5e-3);
+      if (phoneLayout) bmwOnly.push(box(c, black, 0.326, 0.466, -0.937, 1.63, 0.69, 0.27, 5e-3));
       else {
-        box(c, black, 0.639, 0.466, -0.937, 1.004, 0.69, 0.27, 5e-3);
+        bmwOnly.push(box(c, black, 0.639, 0.466, -0.937, 1.004, 0.69, 0.27, 5e-3));
         const felt = new T.MeshLambertMaterial({ color: 526345 });
         const board = [
           [0.29, -0.826],
@@ -56523,13 +56555,13 @@ vec4 wipeMarks(vec2 p){
           [0.708, -0.912],
           [0.816, -0.909]
         ];
-        mouldMesh(c, felt, "Recessed driver footwell", 32, board.length - 1, (u2, v, i, j) => {
+        const bmwFootwell = group(c); bmwOnly.push(bmwFootwell); mouldMesh(bmwFootwell, felt, "Recessed driver footwell", 32, board.length - 1, (u2, v, i, j) => {
           const [y, z] = board[j], x = mix(-0.49, 0.18, u2);
           const well = smoothEdge(-0.416, -0.326, x) * (1 - smoothEdge(0.052, 0.15, x));
           return [x, y, mix(-0.812, z, well)];
         });
       }
-      box(c, rubber, -0.417, 0.577, -0.924, 0.085, 0.648, 0.205);
+      bmwOnly.push(box(c, rubber, -0.417, 0.577, -0.924, 0.085, 0.648, 0.205));
       const dash = group(c);
       dash.name = "Moulded dashboard";
       fitCowl(dash, vinyl, soft, black, rubber, trim);
@@ -56679,6 +56711,7 @@ vec4 wipeMarks(vec2 p){
         }
       }
       const rim = buildWheel(T, hub), moveHands = buildArms(T, c, {});
+      const bmwHubParts = [...hub.children].filter((o) => o !== rim);
       const worn = /* @__PURE__ */ new Set();
       rim.traverse((o) => {
         if (!o.isMesh || !o.material.normalMap || worn.has(o.material)) return;
@@ -56687,10 +56720,10 @@ vec4 wipeMarks(vec2 p){
         o.material.roughness = grip ? 0.546 : Math.min(0.729, o.material.roughness + 0.132);
         finish(o.material, [0.153, 0.076, 0.087, 0.2], [grip ? 1 : 0.22, 0, 0], true);
       });
-      box(c, soft, 0.336, 0.474, -0.317, 0.299, 0.184, 0.917, 0.036, -0.1);
-      box(c, trim, 0.32, 0.567, -0.448, 0.238, 0.052, 0.271, 0.016, -0.107);
-      box(c, black, 0.32, 0.599, -0.394, 0.166, 0.012, 0.146, 6e-3, -0.1);
-      for (let i = 0; i < 6; i++) box(c, cushion, 0.32 + 5e-3 * sin(i), 0.6 + i * 8e-3, -0.386, 0.153 - 0.017 * i, 0.019, 0.118 - 0.014 * i, 9e-3, -0.15, 0.058 * sin(i));
+      bmwOnly.push(box(c, soft, 0.336, 0.474, -0.317, 0.299, 0.184, 0.917, 0.036, -0.1));
+      bmwOnly.push(box(c, trim, 0.32, 0.567, -0.448, 0.238, 0.052, 0.271, 0.016, -0.107));
+      bmwOnly.push(box(c, black, 0.32, 0.599, -0.394, 0.166, 0.012, 0.146, 6e-3, -0.1));
+      for (let i = 0; i < 6; i++) bmwOnly.push(box(c, cushion, 0.32 + 5e-3 * sin(i), 0.6 + i * 8e-3, -0.386, 0.153 - 0.017 * i, 0.019, 0.118 - 0.014 * i, 9e-3, -0.15, 0.058 * sin(i)));
       const shift = group(c, 0.32, 0.662, -0.385);
       barrel(shift, steel, 0, -0.021, 0, 0.012, 0.047, 0);
       piece(shift, new T.SphereGeometry(0.027, 32, 20), knob).scale.set(1, 1.23, 1.06);
@@ -56712,8 +56745,8 @@ vec4 wipeMarks(vec2 p){
       gearTx.colorSpace = T.SRGBColorSpace;
       let top = piece(shift, new T.CircleGeometry(0.019, 36), mat(16777215, 0.34, 0.1, { map: gearTx }), 0, 0.03, 6e-3);
       top.rotation.x = -1.33;
-      for (let k of [-1, 1]) for (let i = 0; i < 2; i++) box(c, trim, 0.32 + k * 0.1, 0.582, -0.378 + i * 0.054, 0.029, 0.018, 0.044, 3e-3, -0.12);
-      box(c, vinyl, 0.336, 0.564, 0.015, 0.187, 0.081, 0.339, 0.028);
+      for (let k of [-1, 1]) for (let i = 0; i < 2; i++) bmwOnly.push(box(c, trim, 0.32 + k * 0.1, 0.582, -0.378 + i * 0.054, 0.029, 0.018, 0.044, 3e-3, -0.12));
+      bmwOnly.push(box(c, vinyl, 0.336, 0.564, 0.015, 0.187, 0.081, 0.339, 0.028));
       const parkMount = group(c, 0.286, 0.587, -0.014);
       box(parkMount, black, 0, 9e-3, -0.038, 0.066, 0.029, 0.173, 0.013);
       box(parkMount, rubber, 0, 0.022, -0.022, 0.052, 0.041, 0.101, 0.016);
@@ -56729,91 +56762,161 @@ vec4 wipeMarks(vec2 p){
       for (let z of [-0.181, -0.185, -0.292, -0.303]) barrel(parkLever, trim, 0, 0, z, 0.019, 2e-3);
       barrel(parkLever, rubber, 0, 0, -0.309, 0.016, 9e-3);
       const parkButton = barrel(parkLever, steel, 0, 0, -0.319, 82e-4, 0.018);
-      // VAZ-2107 alternative cabin: angular dash, MOMO wheel and a vertical hydraulic handbrake.
-      const vazPlastic = mat(0x17181a, 0.78), vazBrown = mat(0x4a2f22, 0.72), vazWood = mat(0x6e4526, 0.5), vazRed = mat(0xb3202c, 0.42, 0.25), vazYellow = mat(0xffd21f, 0.5);
+      // VAZ-2107 as a separate car: own high dashboard, instruments, doors,
+      // console, MOMO deep-dish wheel and a vertical hydraulic handbrake.
+      const vazPlastic = mat(0x1a1b1e, 0.82), vazBrown = mat(0x4a3122, 0.76), vazWood = mat(0x6e4526, 0.48), vazRed = mat(0xb3202c, 0.38, 0.3), vazYellow = mat(0xffd21f, 0.5), vazBeige = mat(0x9a8d78, 0.9), vazSeat = mat(0x3d3833, 0.92), vazSuede = mat(0x111114, 0.96);
       const labelTexture = (text, background, foreground) => {
-        const canvas2 = document.createElement("canvas");
-        canvas2.width = 512;
-        canvas2.height = 128;
-        const ctx = canvas2.getContext("2d");
-        ctx.fillStyle = background;
-        ctx.fillRect(0, 0, 512, 128);
-        ctx.fillStyle = foreground;
-        ctx.font = "bold 64px Arial";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+        const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+        const ctx = cv.getContext('2d'); ctx.fillStyle = background; ctx.fillRect(0, 0, 512, 128);
+        ctx.fillStyle = foreground; ctx.font = 'bold 58px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(text, 256, 68);
-        const texture = new T.CanvasTexture(canvas2);
-        texture.colorSpace = T.SRGBColorSpace;
-        return texture;
+        const texture = new T.CanvasTexture(cv); texture.colorSpace = T.SRGBColorSpace; texture.anisotropy = 4; return texture;
       };
-      const vazDash = group(c);
-      vazDash.name = "VAZ-2107 dashboard";
-      box(vazDash, vazPlastic, -0.362, 0.79, -0.705, 0.184, 0.36, 0.07, 0.018, -0.06);
-      box(vazDash, vazPlastic, 0.638, 0.79, -0.705, 0.936, 0.36, 0.07, 0.018, -0.06);
-      box(vazDash, vazPlastic, driverAxisX, 0.705, -0.705, 0.44, 0.19, 0.07, 0.018, -0.06);
-      box(vazDash, vazPlastic, 0.326, 0.955, -0.72, 1.56, 0.065, 0.24, 0.02, -0.1);
-      box(vazDash, vazWood, 0.326, 0.725, -0.662, 1.5, 0.055, 0.018, 0.006, -0.06);
-      box(vazDash, black, driverAxisX, 0.955, -0.665, 0.48, 0.07, 0.17, 0.02, -0.16);
-      box(vazDash, vazPlastic, driverAxisX, 0.985, -0.65, 0.44, 0.035, 0.025, 0.008, -0.1);
-      box(vazDash, vazPlastic, driverAxisX, 0.805, -0.65, 0.44, 0.035, 0.025, 0.008, -0.1);
-      box(vazDash, vazPlastic, driverAxisX - 0.215, 0.895, -0.65, 0.035, 0.19, 0.025, 0.008, -0.1);
-      box(vazDash, vazPlastic, driverAxisX + 0.215, 0.895, -0.65, 0.035, 0.19, 0.025, 0.008, -0.1);
-      for (const x of [0.52, 0.76, 1.0]) {
-        box(vazDash, black, x, 0.885, -0.66, 0.17, 0.075, 0.025, 0.008, -0.06);
-        for (let i = -1; i <= 1; i++) box(vazDash, trim, x, 0.885 + i * 0.02, -0.645, 0.145, 0.006, 0.008, 0.002, -0.06);
+      const vazCabin = group(c); vazCabin.name = 'VAZ-2107 cabin';
+      const VB = (m, x, y, z, w, h, d, r = 0.008, rx = 0, ry = 0, rz = 0) => box(vazCabin, m, x, y, z, w, h, d, r, rx, ry, rz);
+      // High 2107 dashboard: flat angular panel, deep top pad, wood insert.
+      VB(vazPlastic, 0.326, 0.84, -0.705, 1.56, 0.30, 0.07, 0.018, -0.05);
+      VB(vazPlastic, 0.326, 1.005, -0.725, 1.56, 0.07, 0.27, 0.02, -0.09);
+      VB(vazBrown, 0.326, 0.585, -0.685, 1.56, 0.22, 0.06, 0.014, -0.04);
+      VB(vazWood, 0.326, 0.845, -0.662, 1.50, 0.045, 0.016, 0.005, -0.05);
+      VB(black, driverAxisX, 0.90, -0.672, 0.51, 0.235, 0.035, 0.018, -0.05);
+      // Instrument cluster face drawn as the real 2107 layout.
+      const clusterCanvas = document.createElement('canvas'); clusterCanvas.width = 1024; clusterCanvas.height = 448;
+      const cg = clusterCanvas.getContext('2d');
+      cg.fillStyle = '#101114'; cg.fillRect(0, 0, 1024, 448);
+      const gauge = (cx, cy, r, max, step, label, unit) => {
+        cg.fillStyle = '#08090b'; cg.beginPath(); cg.arc(cx, cy, r, 0, 7); cg.fill();
+        cg.strokeStyle = '#3a3f46'; cg.lineWidth = 5; cg.beginPath(); cg.arc(cx, cy, r - 3, 0, 7); cg.stroke();
+        cg.fillStyle = '#f2f0e8'; cg.strokeStyle = '#f2f0e8'; cg.textAlign = 'center'; cg.textBaseline = 'middle';
+        for (let v = 0; v <= max; v += step) {
+          const f = v / max, th = 2.094 - f * 4.189, sx = Math.sin(th), sy = Math.cos(th);
+          cg.lineWidth = v % (step * 2) === 0 ? 6 : 3;
+          cg.beginPath(); cg.moveTo(cx - sx * (r - 18), cy - sy * (r - 18)); cg.lineTo(cx - sx * (r - 38), cy - sy * (r - 38)); cg.stroke();
+          cg.font = 'bold 34px Arial'; cg.fillText(String(v), cx - sx * (r - 68), cy - sy * (r - 68));
+        }
+        cg.font = '600 25px Arial'; cg.fillStyle = '#c9cdd3'; cg.fillText(label, cx, cy + r * 0.42);
+        cg.font = '500 21px Arial'; cg.fillText(unit, cx, cy + r * 0.62);
+      };
+      gauge(262, 213, 150, 8, 1, 'об/мин', 'x1000');
+      gauge(762, 213, 150, 180, 20, 'км/ч', 'LADA 2107');
+      gauge(512, 128, 58, 1, 0.5, 'топливо', '');
+      gauge(512, 292, 58, 120, 40, '°C', '');
+      for (let i = 0; i < 7; i++) { cg.fillStyle = ['#7a1d16', '#6b4d12', '#274d2a', '#333a44', '#6b4d12', '#7a1d16', '#274d2a'][i]; cg.fillRect(412 + i * 30, 392, 22, 16); }
+      const clusterTex = new T.CanvasTexture(clusterCanvas); clusterTex.colorSpace = T.SRGBColorSpace; clusterTex.anisotropy = 8;
+      const clusterFace = piece(vazCabin, new T.PlaneGeometry(0.47, 0.205), new T.MeshBasicMaterial({ map: clusterTex }), driverAxisX, 0.90, -0.652);
+      clusterFace.rotation.x = -0.05;
+      const makeNeedle = (x) => { const n = group(vazCabin, x, 0.905, -0.646); box(n, vazRed, 0, 0.024, 0, 0.0045, 0.052, 0.003, 0.001); barrel(n, black, 0, 0, 0.002, 0.0085, 0.007); return n; };
+      const vazTachNeedle = makeNeedle(driverAxisX - 0.115);
+      const vazSpeedNeedle = makeNeedle(driverAxisX + 0.115);
+      // Vents, centre stack, heater sliders, radio, switches, glovebox.
+      const vent = (x, y, w = 0.17) => { VB(black, x, y, -0.66, w, 0.075, 0.025, 0.008, -0.05); for (let i = -1; i <= 1; i++) VB(trim, x, y + i * 0.02, -0.645, w - 0.025, 0.006, 0.008, 0.002, -0.05); };
+      vent(0.26, 0.93); vent(0.42, 0.93); vent(-0.36, 0.91, 0.14); vent(1.02, 0.91, 0.14);
+      VB(vazPlastic, 0.34, 0.72, -0.66, 0.30, 0.34, 0.055, 0.012, -0.04);
+      VB(black, 0.34, 0.775, -0.628, 0.22, 0.07, 0.02, 0.006);
+      VB(mat(0x1d3a24, 0.4), 0.34, 0.785, -0.616, 0.15, 0.032, 0.006, 0.003);
+      for (let i = 0; i < 3; i++) { VB(black, 0.34, 0.695 - i * 0.045, -0.628, 0.20, 0.012, 0.012, 0.004); VB(silver, 0.29 + i * 0.05, 0.695 - i * 0.045, -0.618, 0.028, 0.02, 0.014, 0.004); }
+      for (let i = 0; i < 4; i++) VB(i === 1 ? vazRed : black, 0.255 + i * 0.057, 0.545, -0.63, 0.042, 0.026, 0.016, 0.004);
+      VB(vazBrown, 0.84, 0.70, -0.66, 0.52, 0.24, 0.03, 0.012, -0.04);
+      VB(black, 0.84, 0.815, -0.642, 0.48, 0.008, 0.01, 0.003);
+      barrel(vazCabin, silver, 0.84, 0.775, -0.64, 0.013, 0.018);
+      const vazBadge = piece(vazCabin, new T.PlaneGeometry(0.26, 0.052), new T.MeshBasicMaterial({ map: labelTexture('LADA 2107', '#2a1a10', '#f3d9ae'), transparent: true }), 0.95, 0.845, -0.65);
+      vazBadge.rotation.x = -0.05;
+      // Angular steering column shroud and ignition lock with key.
+      VB(vazPlastic, driverAxisX, 0.76, -0.585, 0.17, 0.15, 0.30, 0.025, -0.30);
+      barrel(vazCabin, steel, driverAxisX + 0.105, 0.795, -0.53, 0.016, 0.035);
+      VB(black, driverAxisX + 0.105, 0.755, -0.505, 0.012, 0.055, 0.006, 0.003, 0.2);
+      // Transmission tunnel cover over the BMW console.
+      VB(vazPlastic, 0.326, 0.50, -0.18, 0.34, 0.24, 1.05, 0.03, -0.04);
+      VB(vazBrown, 0.326, 0.625, -0.18, 0.30, 0.018, 0.95, 0.008, -0.04);
+      // Flat 2107 door cards with armrest, handle, window crank and speaker.
+      for (const side of [-1, 1]) {
+        const x = side < 0 ? -0.442 : 1.094, inward = side < 0 ? 1 : -1;
+        VB(vazBrown, x, 0.66, -0.18, 0.028, 0.54, 1.08, 0.012);
+        VB(vazPlastic, x, 0.945, -0.18, 0.034, 0.055, 1.08, 0.01);
+        VB(vazPlastic, x + inward * 0.035, 0.70, -0.02, 0.05, 0.06, 0.44, 0.014);
+        VB(black, x + inward * 0.028, 0.82, -0.52, 0.03, 0.035, 0.16, 0.008);
+        VB(silver, x + inward * 0.04, 0.82, -0.52, 0.018, 0.014, 0.12, 0.005);
+        const crank = piece(vazCabin, new T.TorusGeometry(0.035, 0.007, 10, 32), black, x + inward * 0.035, 0.60, -0.46);
+        crank.rotation.y = PI / 2;
+        barrel(vazCabin, black, x + inward * 0.055, 0.565, -0.46, 0.011, 0.035).rotation.z = PI / 2;
+        barrel(vazCabin, black, x + inward * 0.02, 0.50, -0.55, 0.065, 0.025).rotation.z = PI / 2;
+        VB(vazPlastic, x + inward * 0.025, 0.45, 0.08, 0.04, 0.10, 0.42, 0.012);
       }
-      box(vazDash, vazBrown, 0.84, 0.63, -0.66, 0.58, 0.2, 0.025, 0.012, -0.04);
-      box(vazDash, silver, 0.84, 0.705, -0.64, 0.16, 0.014, 0.014, 0.005);
-      box(vazDash, vazPlastic, 0.34, 0.68, -0.655, 0.3, 0.32, 0.035, 0.012, -0.05);
-      box(vazDash, black, 0.34, 0.755, -0.632, 0.22, 0.07, 0.018, 0.006);
-      for (let i = 0; i < 3; i++) box(vazDash, i === 1 ? vazRed : trim, 0.27 + i * 0.07, 0.675, -0.632, 0.045, 0.012, 0.014, 0.004);
-      const vazBadge = piece(vazDash, new T.PlaneGeometry(0.24, 0.05), new T.MeshBasicMaterial({ map: labelTexture("LADA 2107", "#2a1a10", "#f3d9ae"), transparent: true }), 0.95, 0.725, -0.648);
-      vazBadge.rotation.x = -0.06;
-      box(vazDash, vazPlastic, driverAxisX, 0.81, -0.59, 0.19, 0.15, 0.2, 0.025, -0.2);
-      const momoWheel = group(hub, 0, 0, 0.014);
-      momoWheel.name = "VAZ-2107 MOMO steering wheel";
-      const momoRim = piece(momoWheel, new T.TorusGeometry(0.175, 0.0165, 20, 96), mat(0x111114, 0.92));
-      momoRim.name = "MOMO suede rim";
-      box(momoWheel, steel, -0.088, 0, -0.012, 0.176, 0.03, 0.012, 0.005);
-      box(momoWheel, steel, 0.088, 0, -0.012, 0.176, 0.03, 0.012, 0.005);
-      box(momoWheel, steel, 0, -0.088, -0.012, 0.03, 0.176, 0.012, 0.005);
-      barrel(momoWheel, black, 0, 0, 0.004, 0.047, 0.04);
-      box(momoWheel, vazYellow, 0, 0.175, 0.012, 0.02, 0.038, 0.012, 0.004);
-      piece(momoWheel, new T.PlaneGeometry(0.082, 0.021), new T.MeshBasicMaterial({ map: labelTexture("MOMO", "#111114", "#ffffff"), transparent: true }), 0, 0, 0.027);
-      const hydro = group(c, 0.205, 0.48, -0.34);
-      hydro.name = "VAZ-2107 hydraulic handbrake";
-      box(hydro, black, 0, 0.005, 0, 0.09, 0.025, 0.2, 0.008);
-      barrel(hydro, steel, 0, 0.035, 0.075, 0.026, 0.13);
-      line3(hydro, [[0, 0.03, 0.12], [0.03, -0.02, 0.2], [0.06, -0.06, 0.3]], 0.006, rubber);
-      const hydroBolt = barrel(hydro, silver, 0, 0.035, 0, 0.016, 0.075, 0);
-      hydroBolt.rotation.z = PI / 2;
-      const hydroPivot = group(hydro, 0, 0.035, 0);
-      barrel(hydroPivot, steel, 0, 0.2, 0, 0.011, 0.4, 0);
-      barrel(hydroPivot, vazRed, 0, 0.245, 0, 0.019, 0.025, 0);
-      barrel(hydroPivot, black, 0, 0.34, 0, 0.017, 0.16, 0);
+      // Thin A-pillars, beige headliner, sun visors, passenger seat with headrest.
+      line3(vazCabin, [[-0.415, 1.284, -0.639], [-0.445, 1.09, -0.86], [-0.476, 0.901, -1.082]], 0.027, vazBeige, 24, 10);
+      line3(vazCabin, [[1.066, 1.284, -0.639], [1.096, 1.09, -0.86], [1.127, 0.901, -1.082]], 0.027, vazBeige, 24, 10);
+      VB(vazBeige, 0.326, 1.385, 0.10, 1.58, 0.035, 1.75, 0.015, -0.014);
+      VB(vazBeige, -0.05, 1.275, -0.56, 0.42, 0.018, 0.17, 0.008, 0.38);
+      VB(vazBeige, 0.70, 1.275, -0.56, 0.42, 0.018, 0.17, 0.008, 0.38);
+      VB(vazSeat, 0.686, 0.46, 0.03, 0.50, 0.16, 0.58, 0.045);
+      VB(vazSeat, 0.686, 0.80, 0.30, 0.50, 0.62, 0.16, 0.045, 0.18);
+      VB(vazSeat, 0.686, 1.16, 0.38, 0.26, 0.16, 0.09, 0.035, 0.18);
+      for (let i = 0; i < 4; i++) VB(vazBrown, 0.686, 0.62 + i * 0.13, 0.205 - i * 0.024, 0.34, 0.035, 0.02, 0.008, 0.18);
+      VB(vazSeat, 0, 0.46, 0.03, 0.50, 0.16, 0.58, 0.045);
+      VB(vazSeat, 0, 0.80, 0.30, 0.50, 0.62, 0.16, 0.045, 0.18);
+      VB(vazSeat, 0, 1.16, 0.38, 0.26, 0.16, 0.09, 0.035, 0.18);
+      for (let i = 0; i < 4; i++) VB(vazBrown, 0, 0.62 + i * 0.13, 0.205 - i * 0.024, 0.34, 0.035, 0.02, 0.008, 0.18);
+      VB(black, 0.326, 1.245, -0.645, 0.24, 0.075, 0.025, 0.01, -0.06);
+      VB(mat(0xb9c6cf, 0.12, 0.7), 0.326, 1.245, -0.63, 0.22, 0.06, 0.006, 0.005, -0.06);
+      line3(vazCabin, [[0.326, 1.29, -0.66], [0.326, 1.345, -0.70]], 0.008, black, 8, 8);
+      for (const mx of [-0.53, 1.18]) { VB(black, mx, 1.005, -0.905, 0.15, 0.095, 0.035, 0.012); VB(mat(0xb9c6cf, 0.12, 0.7), mx, 1.005, -0.885, 0.13, 0.075, 0.006, 0.005); }
+      barrel(vazCabin, vazPlastic, driverAxisX, 0.815, -0.60, 0.045, 0.17).rotation.x = PI / 2 - 0.35;
+      // MOMO deep-dish wheel: suede rim, dished spokes, six bolts, horn button.
+      const momoWheel = group(hub, 0, 0, 0.01); momoWheel.name = 'VAZ-2107 MOMO steering wheel';
+      piece(momoWheel, new T.TorusGeometry(0.175, 0.017, 20, 96), vazSuede).name = 'MOMO suede rim';
+      box(momoWheel, vazYellow, 0, 0.175, 0.013, 0.02, 0.04, 0.012, 0.004);
+      box(momoWheel, steel, -0.09, 0, -0.024, 0.165, 0.034, 0.01, 0.005, 0, 0.30);
+      box(momoWheel, steel, 0.09, 0, -0.024, 0.165, 0.034, 0.01, 0.005, 0, -0.30);
+      box(momoWheel, steel, 0, -0.09, -0.024, 0.034, 0.165, 0.01, 0.005, -0.30);
+      for (const [hx, hy] of [[-0.105, 0], [-0.065, 0], [0.065, 0], [0.105, 0], [0, -0.065], [0, -0.105]]) barrel(momoWheel, black, hx, hy, -0.012, 0.009, 0.016);
+      barrel(momoWheel, black, 0, 0, -0.075, 0.031, 0.055);
+      barrel(momoWheel, steel, 0, 0, -0.038, 0.043, 0.045);
+      barrel(momoWheel, black, 0, 0, 0.002, 0.037, 0.02);
+      for (let i = 0; i < 6; i++) { const a = i * PI / 3 + PI / 6; barrel(momoWheel, silver, 0.032 * Math.cos(a), 0.032 * Math.sin(a), 0.008, 0.0045, 0.01); }
+      piece(momoWheel, new T.PlaneGeometry(0.072, 0.019), new T.MeshBasicMaterial({ map: labelTexture('MOMO', '#111114', '#ffffff'), transparent: true }), 0, 0, 0.014);
+      // Vertical hydraulic handbrake: bolted base, master cylinder, reservoir, hoses.
+      const hydro = group(c, 0.22, 0.615, -0.28); hydro.name = 'VAZ-2107 hydraulic handbrake';
+      box(hydro, black, 0, 0, 0, 0.11, 0.018, 0.27, 0.008);
+      for (const bx of [-0.04, 0.04]) for (const bz of [-0.11, 0.11]) barrel(hydro, silver, bx, 0.012, bz, 0.007, 0.012, 0);
+      box(hydro, steel, -0.028, 0.035, 0, 0.008, 0.07, 0.09, 0.003);
+      box(hydro, steel, 0.028, 0.035, 0, 0.008, 0.07, 0.09, 0.003);
+      barrel(hydro, steel, 0, 0.04, 0.095, 0.02, 0.13);
+      barrel(hydro, silver, 0, 0.04, 0.165, 0.011, 0.025);
+      barrel(hydro, mat(0xd8e6ee, 0.25, 0, { transparent: true, opacity: 0.55 }), 0.038, 0.10, 0.10, 0.018, 0.07, 0);
+      barrel(hydro, black, 0.038, 0.14, 0.10, 0.02, 0.014, 0);
+      line3(hydro, [[0, 0.04, 0.17], [0.035, 0.0, 0.24], [0.055, -0.07, 0.34], [0.06, -0.14, 0.46]], 0.006, rubber, 24, 8);
+      line3(hydro, [[0.038, 0.07, 0.10], [0.02, 0.045, 0.075], [0.008, 0.04, 0.05]], 0.004, rubber, 16, 8);
+      const hydroBolt = barrel(hydro, silver, 0, 0.045, 0, 0.009, 0.075, 0); hydroBolt.rotation.z = PI / 2;
+      const hydroPivot = group(hydro, 0, 0.045, 0);
+      barrel(hydroPivot, steel, 0, 0.135, 0, 0.0105, 0.27, 0);
+      barrel(hydroPivot, vazRed, 0, 0.155, 0, 0.018, 0.028, 0);
+      barrel(hydroPivot, black, 0, 0.215, 0, 0.0165, 0.13, 0);
+      piece(hydroPivot, new T.SphereGeometry(0.018, 24, 16), black, 0, 0.282, 0);
+      line3(hydroPivot, [[0, 0.02, 0.012], [0, -0.015, 0.045], [0, -0.03, 0.075]], 0.005, steel, 12, 8);
+      // Long bent 2107 gear lever with rubber boot.
       const bmwShiftParts = [...shift.children];
-      const vazShift = group(shift);
-      vazShift.name = "VAZ-2107 gear lever";
-      barrel(vazShift, steel, 0, -0.055, 0, 0.008, 0.17, 0.12);
-      piece(vazShift, new T.CylinderGeometry(0.02, 0.05, 0.09, 28), rubber, 0, -0.075, 0);
-      piece(vazShift, new T.SphereGeometry(0.026, 28, 20), black, 0, 0.025, 0).scale.set(1, 1.15, 1);
+      const vazShift = group(shift); vazShift.name = 'VAZ-2107 gear lever';
+      piece(vazShift, new T.CylinderGeometry(0.021, 0.052, 0.095, 28), rubber, 0, -0.058, 0);
+      line3(vazShift, [[0, -0.05, 0], [0.004, 0.03, 0.01], [0.01, 0.10, 0.026]], 0.0075, steel, 16, 10);
+      piece(vazShift, new T.SphereGeometry(0.027, 28, 20), black, 0.011, 0.115, 0.028).scale.set(1, 1.18, 1);
       function applyCarMode() {
-        const vaz = selectedCar === "vaz2107";
-        rim.visible = !vaz;
-        momoWheel.visible = vaz;
-        parkMount.visible = !vaz;
-        parkLever.visible = !vaz;
-        hydro.visible = vaz;
-        vazDash.visible = vaz;
+        const vaz = selectedCar === 'vaz2107';
+        rim.visible = !vaz; momoWheel.visible = vaz;
+        dash.visible = !vaz; stack.visible = !vaz;
+        parkMount.visible = !vaz; parkLever.visible = !vaz;
+        hydro.visible = vaz; vazCabin.visible = vaz;
+        for (const part of bmwOnly) if (part) part.visible = !vaz;
+        for (const part of bmwHubParts) if (part) part.visible = !vaz;
         for (const part of bmwShiftParts) part.visible = !vaz;
         vazShift.visible = vaz;
+        document.body.classList.toggle('vazCar', vaz);
       }
-      for (const root of [rim, momoWheel, parkMount, shift, vazDash, hydro]) root.traverse((o) => { o.userData.carSpecific = true; });
+      for (const root of [rim, momoWheel, parkMount, shift, vazCabin, hydro, dash, stack, ...bmwOnly, ...bmwHubParts]) root?.traverse((o) => { o.userData.carSpecific = true; });
       const parkTarget = V();
       for (let k of [-1, 1]) {
         const xs = k < 0 ? -0.491 : 1.142;
         const door = group(c, xs, 0, 0);
+        bmwOnly.push(door);
         door.rotation.y = k < 0 ? PI / 2 : -PI / 2;
         const D = (m, x, y, z, w2, h2, d, r = 2e-3, ang = 0) => box(door, m, -k * x, y, z, w2, h2, d, r, 0, 0, -k * ang);
         D(soft, 0.14, 0.561, -6e-3, 1.861, 0.726, 0.048, 0.019);
@@ -56894,25 +56997,26 @@ vec4 wipeMarks(vec2 p){
         D(soft, 0.919, 0.669, 0.048, 0.327, 0.4, 0.073, 0.012);
         D(rubber, 0.953, 0.884, 0.023, 0.255, 0.029, 0.045, 9e-3);
         const railX = xs - k * 0.041;
-        box(c, black, railX, 1.359, 0.039, 0.114, 0.103, 1.313, 0.023, -0.014);
-        box(c, cloth, xs - k * 0.076, 1.338, 0.042, 0.098, 0.084, 1.328, 0.027, -0.012);
-        box(c, rubber, xs - k * 0.05, 1.345, -0.595, 0.102, 0.079, 0.184, 0.023, -0.163);
-        box(c, cloth, xs - k * 0.094, 1.341, -0.598, 0.117, 0.07, 0.185, 0.022, -0.16);
+        bmwOnly.push(box(c, black, railX, 1.359, 0.039, 0.114, 0.103, 1.313, 0.023, -0.014));
+        bmwOnly.push(box(c, cloth, xs - k * 0.076, 1.338, 0.042, 0.098, 0.084, 1.328, 0.027, -0.012));
+        bmwOnly.push(box(c, rubber, xs - k * 0.05, 1.345, -0.595, 0.102, 0.079, 0.184, 0.023, -0.163));
+        bmwOnly.push(box(c, cloth, xs - k * 0.094, 1.341, -0.598, 0.117, 0.07, 0.185, 0.022, -0.16));
         const ptop = [xs - k * 0.076, 1.284, -0.639], pbot = [xs - k * 0.015, 0.901, -1.082];
         const edge = [[xs - k * 0.028, 1.313, 0.69], [xs - k * 0.043, 1.313, -0.365], [xs - k * 0.06, 1.302, -0.549], ptop, [xs - k * 0.056, 1.207, -0.776], [xs - k * 0.017, 0.966, -1.044], pbot];
-        line3(c, edge, 0.0355, soft, 56, 20);
-        line3(c, edge.map(([x, y, z]) => [x + k * 0.011, y - 0.029, z + 0.02]), 0.012, rubber, 56, 10);
-        line3(c, edge.map(([x, y, z]) => [x + k * 0.021, y - 0.035, z + 0.031]), 5e-3, trim, 56, 8);
+        bmwOnly.push(line3(c, edge, 0.0355, soft, 56, 20));
+        bmwOnly.push(line3(c, edge.map(([x, y, z]) => [x + k * 0.011, y - 0.029, z + 0.02]), 0.012, rubber, 56, 10));
+        bmwOnly.push(line3(c, edge.map(([x, y, z]) => [x + k * 0.021, y - 0.035, z + 0.031]), 5e-3, trim, 56, 8));
         const reveal = edge.map(([x, y, z]) => [x - k * 0.022, y + 0.023, z - 0.023]);
         reveal.push([xs - k * 0.037, 0.898, -1.099]);
-        line3(c, reveal, 0.011, rubber, 64, 8);
+        bmwOnly.push(line3(c, reveal, 0.011, rubber, 64, 8));
         D(trim, -0.31, 1.12, -0.014, 0.083, 0.466, 0.069, 0.018);
-        line3(c, edge.map(([x, y, z]) => [x + k * 0.011, y - 0.012, z + 0.013]), 0.027, soft, 56, 12);
-        box(c, rubber, xs - k * 0.036, 0.8975, -1.066, 0.086, 0.045, 0.083, 0.015, -0.055, 0, k * 0.115).name = "A-pillar foot seal";
+        bmwOnly.push(line3(c, edge.map(([x, y, z]) => [x + k * 0.011, y - 0.012, z + 0.013]), 0.027, soft, 56, 12));
+        bmwOnly.push(box(c, rubber, xs - k * 0.036, 0.8975, -1.066, 0.086, 0.045, 0.083, 0.015, -0.055, 0, k * 0.115));
       }
-      const driverSeat = group(c);
+      const driverSeat = group(c), bmwPassengerSeat = group(c);
+      bmwOnly.push(driverSeat, bmwPassengerSeat);
       for (let x of [0, 0.686]) {
-        const seat = x === 0 ? driverSeat : c;
+        const seat = x === 0 ? driverSeat : bmwPassengerSeat;
         box(seat, cushion, x, 0.421, 0.032, 0.501, 0.136, 0.577, 0.071);
         box(seat, cushion, x, 0.743, 0.26, 0.51, 0.63, 0.162, 0.065, 0.21);
         for (let k of [-1, 1]) {
@@ -56921,20 +57025,20 @@ vec4 wipeMarks(vec2 p){
         }
         for (let j = 0; j < 7; j++) box(seat, soft, x, 0.482, -0.224 + j * 0.057, 0.284, 0.042, 0.057, 0.016);
       }
-      box(c, black, 0.326, 1.396, 0.146, 1.682, 0.072, 1.792, 0.024, -0.016);
-      box(c, cloth, 0.326, 1.382, 0.18, 1.609, 0.124, 1.808, 0.038, -0.014);
-      fitHeader(c, cloth, trim, rubber, black);
-      for (let x of [-0.072, 0.769]) box(c, soft, x, 1.308, -0.465, 0.566, 0.045, 0.291, 0.021, 0.11);
-      box(c, plastic, 0.344, 1.328, -0.489, 0.257, 0.069, 0.187, 0.016, -0.18);
-      box(c, black, 0.344, 1.295, -0.449, 0.15, 0.011, 0.071, 4e-3, -0.18);
-      for (let j = 0; j < 4; j++) box(c, trim, 0.293 + j * 0.036, 1.288, -0.451, 0.032, 0.014, 0.061, 3e-3, -0.18);
-      box(c, rubber, 0.33, 0.275, -0.348, 1.63, 0.127, 1.466);
-      box(c, soft, 0.32, 0.58, 0.681, 1.56, 0.505, 0.168, 0.03);
-      for (const side of [-0.365, 1.05]) box(c, cloth, side, 1.064, 0.697, 0.16, 0.51, 0.19, 0.026, 0.13);
-      box(c, soft, 0.32, 0.857, 0.635, 1.56, 0.07, 0.29, 0.031);
+      bmwOnly.push(box(c, black, 0.326, 1.396, 0.146, 1.682, 0.072, 1.792, 0.024, -0.016));
+      bmwOnly.push(box(c, cloth, 0.326, 1.382, 0.18, 1.609, 0.124, 1.808, 0.038, -0.014));
+      const bmwHeader = group(c); bmwOnly.push(bmwHeader); fitHeader(bmwHeader, cloth, trim, rubber, black);
+      for (let x of [-0.072, 0.769]) bmwOnly.push(box(c, soft, x, 1.308, -0.465, 0.566, 0.045, 0.291, 0.021, 0.11));
+      bmwOnly.push(box(c, plastic, 0.344, 1.328, -0.489, 0.257, 0.069, 0.187, 0.016, -0.18));
+      bmwOnly.push(box(c, black, 0.344, 1.295, -0.449, 0.15, 0.011, 0.071, 4e-3, -0.18));
+      for (let j = 0; j < 4; j++) bmwOnly.push(box(c, trim, 0.293 + j * 0.036, 1.288, -0.451, 0.032, 0.014, 0.061, 3e-3, -0.18));
+      bmwOnly.push(box(c, rubber, 0.33, 0.275, -0.348, 1.63, 0.127, 1.466));
+      bmwOnly.push(box(c, soft, 0.32, 0.58, 0.681, 1.56, 0.505, 0.168, 0.03));
+      for (const side of [-0.365, 1.05]) bmwOnly.push(box(c, cloth, side, 1.064, 0.697, 0.16, 0.51, 0.19, 0.026, 0.13));
+      bmwOnly.push(box(c, soft, 0.32, 0.857, 0.635, 1.56, 0.07, 0.29, 0.031));
       const mirrorTarget = new T.WebGLRenderTarget(640, 208, { type: T.HalfFloatType });
       const back = new T.PerspectiveCamera(43, 640 / 208, 0.15, 75);
-      const mirror = group(c, 0.326, 1.237, -0.638);
+      const mirror = group(c, 0.326, 1.237, -0.638); bmwOnly.push(mirror);
       const normal = V(driverAxisX, 1.083, 0.14).sub(mirror.position).normalize().add(V(0, -0.08, 1).normalize()).normalize();
       mirror.rotation.set(-Math.asin(normal.y), Math.atan2(normal.x, normal.z), 0, "YXZ");
       const cabinOutline = mirrorOutline(0);
@@ -56962,14 +57066,14 @@ vec4 wipeMarks(vec2 p){
       ]);
       const rearMat = new T.MeshBasicMaterial({ map: mirrorTarget.texture, color: 12303806 });
       mirrorFace(mirror, rearMat, cabinOutline, 0.012, 0);
-      const socket = group(c, glassCentre, 0.943, -1.077);
+      const socket = group(c, glassCentre, 0.943, -1.077); bmwOnly.push(socket);
       socket.rotation.x = paneTilt;
       barrel(socket, black, 0, 0.529, paneZ + 3e-3, 0.023, 7e-3);
       barrel(socket, trim, 0, 0.529, paneZ + 0.01, 0.019, 0.013);
       const base = V(0, 0.529, paneZ + 0.016).applyQuaternion(socket.quaternion).add(socket.position);
       const tip = V(0, 5e-3, -0.023).applyQuaternion(mirror.quaternion).add(mirror.position);
       const stem = line3(c, [base.toArray(), [0.326, 1.303, -0.691], [0.326, 1.284, -0.669], tip.toArray()], 0.0115, trim, 20, 14);
-      stem.name = "Interior mirror \u2022 stalk";
+      stem.name = "Interior mirror \u2022 stalk"; bmwOnly.push(stem);
       piece(mirror, new T.SphereGeometry(0.016, 20, 12), rubber, 0, 5e-3, -0.023);
       box(mirror, black, 0, -0.033, -3e-3, 0.024, 9e-3, 0.017, 3e-3);
       box(mirror, trim, 0, -0.039, 1e-3, 0.03, 0.011, 0.016, 3e-3, -0.31);
@@ -56980,7 +57084,7 @@ vec4 wipeMarks(vec2 p){
         const pivot = group(c, doorX, 0.992, -0.984);
         pivot.name = k < 0 ? "Left mirror pillar pivot" : "Right mirror pillar pivot";
         const assembly = group(pivot, -doorX, -0.992, 0.984);
-        doorPivots.push({ pivot, k, home: pivot.position.clone() });
+        doorPivots.push({ pivot, k, home: pivot.position.clone() }); bmwOnly.push(pivot);
         const m = group(assembly, doorX + k * 0.141, 1.012, -0.908);
         m.rotation.set(-0.019, k < 0 ? 0.224 : -0.339, -k * 0.016, "YXZ");
         mirrorFoot(c, assembly, k, black, rubber, trim);
@@ -57093,9 +57197,11 @@ vec4 wipeMarks(vec2 p){
         parkLever.rotation.x = 0.229 + 0.623 * raised;
         hydroPivot.rotation.x = 0.05 + 0.42 * raised;
         parkButton.position.z = -0.319 + 6e-3 * state.hbReach;
-        if (selectedCar === "vaz2107") parkTarget.set(0, 0.36, 0).applyQuaternion(hydroPivot.quaternion).add(hydroPivot.position).add(hydro.position);
+        if (selectedCar === "vaz2107") parkTarget.set(0, 0.26, 0).applyQuaternion(hydroPivot.quaternion).add(hydroPivot.position).add(hydro.position);
         else parkTarget.set(0, 1e-3, -0.251).applyQuaternion(parkLever.quaternion).add(parkMount.position);
         rim.rotation.z = momoWheel.rotation.z = rimFromGrip(angle);
+        vazTachNeedle.rotation.z = 2.094 - Math.min(1, Math.max(0, state.rpm / 8000)) * 4.189;
+        vazSpeedNeedle.rotation.z = 2.094 - Math.min(1, Math.max(0, state.speed * 3.6 / 180)) * 4.189;
         moveHands(progress, angle, hub, shift.position, state, parkTarget, selectedCar === "vaz2107" ? 1.25 - 0.35 * raised : parkLever.rotation.x);
       }
       const setDepthBatches = phoneLayout ? null : buildCabinDepthBatches(c, lampsInside);
@@ -57176,6 +57282,7 @@ vec4 wipeMarks(vec2 p){
           pivot.scale.setScalar(percent * 0.01);
         }
       };
+      for (const root of [...bmwOnly, ...bmwHubParts]) root?.traverse((o) => { o.userData.carSpecific = true; });
       applyCarMode();
       updateCar2.applyCarMode = applyCarMode;
       updateCar2.movingParts = [rim, momoWheel, ...moveHands.parts, parkLever, hydroPivot, shift];
@@ -58980,6 +59087,8 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
     renderer.setSize(w, h, false);
     const updateShadows = setupWorldShadows(T, renderer, world, lightUniforms), updateCar = buildInterior();
     function syncChoiceButtons() {
+      const setupState = { carBmw: selectedCar === 'bmw', carVaz: selectedCar === 'vaz2107', timeNight: !dayModeEnabled, timeDay: dayModeEnabled };
+      for (const id in setupState) { const el = document.getElementById(id); if (el) { el.setAttribute('aria-pressed', String(setupState[id])); el.classList.toggle('active', setupState[id]); } }
       const carButton = document.getElementById("carToggle"), dayButton = document.getElementById("dayToggle");
       if (carButton) {
         carButton.textContent = selectedCar === "vaz2107" ? "ВАЗ-2107" : "BMW E34";
@@ -63381,8 +63490,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       click("assist", toggleAssist);
       click("hidehud", selectHUD);
       syncChoiceButtons();
-      click("carToggle", () => { setSelectedCar(selectedCar === "vaz2107" ? "bmw" : "vaz2107"); dirty = true; });
-      click("dayToggle", () => { setDayMode(!dayModeEnabled); dirty = true; });
+      click("carBmw", () => { setSelectedCar("bmw"); dirty = true; });
+      click("carVaz", () => { setSelectedCar("vaz2107"); dirty = true; });
+      click("timeNight", () => { setDayMode(false); dirty = true; });
+      click("timeDay", () => { setDayMode(true); dirty = true; });
       click("wipe", driverWipe);
       click("chooseRally", () => startRoute(true));
       click("chooseSprint", () => startRoute(false));
@@ -63557,7 +63668,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           audioDrive.toggle();
           return;
         }
-        if ((key === "KeyC" || key === "KeyN") && !e.target.isContentEditable && !e.target.matches?.("input,textarea,select")) {
+        if ((key === "KeyC" || key === "KeyN") && mode === "ready" && !e.target.isContentEditable && !e.target.matches?.("input,textarea,select")) {
           if (key === "KeyC") setSelectedCar(selectedCar === "vaz2107" ? "bmw" : "vaz2107");
           else setDayMode(!dayModeEnabled);
           dirty = true;
