@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v96 · Pioneer</title>
+<title>−34° · Ралли и спринт · v97 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -1822,6 +1822,45 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
  .north.drive #note.sprintNote{top:calc(var(--track-top) + 63px)}
 }
 
+/* The readout occupies the existing personal-best slot below the progress line. */
+.north.marathon.drive #distance:has(#rallyPace){width:clamp(270px,18.75vw,354px)}
+.north #rallyPace{
+ --gain-size:clamp(22.5px,1.56vw,29px);
+ position:absolute;left:0;width:100%;margin-top:9px;display:flex;align-items:center;
+ gap:5px 9px;flex-wrap:wrap;line-height:1.05;pointer-events:none;white-space:nowrap;
+ font:400 clamp(13.6px,.945vw,18px)/1.05 var(--ui);
+ font-variant-numeric:tabular-nums;letter-spacing:.021em;color:var(--hud-muted)
+}
+.north #rallyPaceText,.north #rallyPaceGain{display:inline-flex;align-items:center;gap:.55em}
+.north #rallyPaceValue{color:var(--frost);font-size:1.17em;letter-spacing:.015em}
+.north #rallyPaceGain{
+ margin-left:auto;gap:.21em;color:#80dfc2;letter-spacing:0;font-size:var(--gain-size)
+}
+.north #rallyPaceGain svg{height:.94em;width:.8em;stroke:currentColor;fill:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+/* Keep the clean HUD hidden, including when paused or recovering. Only this
+   gain can opt back into visibility during its normal, drive-timed fade. */
+.north.marathon.drive.clean #hud.rallyPaceOn:not([hidden]){display:block;visibility:hidden}
+.north.clean #rallyPaceGain{
+ position:absolute;left:0;top:0;visibility:visible;font-size:calc(var(--gain-size)/1.5)
+}
+@media (max-width:980px),(max-height:535px){
+ .north #rallyPace{--gain-size:18px;font-size:11.5px;letter-spacing:0;gap:3px 6px;margin-top:6px}
+ .north #rallyPaceText{gap:.4em}
+ .north.marathon.drive #distance:has(#rallyPace){width:clamp(182px,29vw,228px)}
+}
+@media (min-width:561px) and (max-width:800px){
+ .north.marathon.drive #distance:has(#rallyPace){width:min(30vw,218px)}
+ .north #rallyPace{width:clamp(218px,calc(50vw - var(--track-pad) - 78px),228px)}
+}
+@media (max-width:560px){
+ .north.marathon.drive #distance:has(#rallyPace){width:min(46vw,180px)}
+ .north #rallyPace{width:min(238px,84vw);--gain-size:17px;font-size:11px;margin-top:5px}
+ .north.marathon.drive #hud.rallyPaceOn #note{top:calc(var(--track-top) + 67px)}
+}
+@media (prefers-reduced-motion:reduce){
+ .north #rallyPace{transform:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -2090,6 +2129,9 @@ const padText={
 };
 
 const onlineText={
+ "Место в рейтинге":["Global rank","Weltrang","Rang mondial","Puesto mundial","Posição global","الترتيب العالمي","世界順位","全球排名"],
+ "До топ-{0}":["To top {0}","Bis Top {0}","Vers le top {0}","Al top {0}","Até o top {0}","لأفضل {0}","トップ{0}まで","距前{0}名"],
+ "До первого места":["To first place","Bis Platz 1","Vers la 1re place","Al primer puesto","Até o 1º lugar","للمركز الأول","1位まで","距第1名"],
  "В мире":["Global","Weltweit","Monde","Mundial","Mundial","عالمي","世界","全球"],
  "На устройстве":["On device","Auf dem Gerät","Sur cet appareil","En este dispositivo","Neste dispositivo","على الجهاز","この端末","本机"],
  "Обновить":["Refresh","Aktualisieren","Actualiser","Actualizar","Atualizar","تحديث","更新","刷新"],
@@ -2220,7 +2262,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v96 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v97 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -47311,6 +47353,17 @@ void main() {
       if (!Array.isArray(result.rows) || !Number.isSafeInteger(result.total)) throw Error("board");
       return result;
     }
+    let snapshot = null;
+    function rallyPace() {
+      const now = Date.now();
+      if (snapshot && now >= snapshot.at && now - snapshot.at < 12e4) return snapshot.promise;
+      const promise = request("rally-pace");
+      snapshot = { at: now, promise };
+      promise.catch(() => {
+        if (snapshot?.promise === promise) snapshot = null;
+      });
+      return promise;
+    }
     return {
       enabled,
       choose,
@@ -47318,6 +47371,7 @@ void main() {
       start,
       list,
       active,
+      rallyPace,
       get id() {
         return driverBook.name ? read("id") : null;
       },
@@ -61187,6 +61241,89 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       }
       return { reset, cross, finish, paint };
     }
+    function createRallyPace(get) {
+      const step = 5e3;
+      const row = document.createElement("div"), hud = get("hud"), best = get("rallyBest");
+      row.id = "rallyPace";
+      row.hidden = true;
+      row.dir = "ltr";
+      row.innerHTML = '<span id="rallyPaceText"><span id="rallyPaceLabel" dir="auto"></span><bdi id="rallyPaceValue"></bdi></span><span id="rallyPaceGain" hidden><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 14V2M1.5 6.5 6 2l4.5 4.5"/></svg><bdi></bdi></span>';
+      best.before(row);
+      const text = get("rallyPaceText"), label = get("rallyPaceLabel"), value = get("rallyPaceValue");
+      const gain = get("rallyPaceGain"), count = gain.lastElementChild;
+      const pretty = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F");
+      const positive = (n) => Number.isSafeInteger(n) && n > 0;
+      const smooth = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+      let next = step, drive = null, active = null;
+      function clear() {
+        active = null;
+        row.hidden = true;
+        gain.hidden = true;
+        hud.classList.remove("rallyPaceOn");
+        best.style.removeProperty("opacity");
+      }
+      function reset() {
+        next = step;
+        drive = null;
+        clear();
+      }
+      function start() {
+        const ticket = drive = {};
+        onlineBoard.rallyPace().then((data) => {
+          const ranks = data?.ranks;
+          if (drive !== ticket || data?.step !== step || !Array.isArray(ranks) || ranks.at(-1) !== 1) return;
+          if (ranks.every((v, i) => positive(v) && (!i || v <= ranks[i - 1]))) ticket.data = data;
+        }).catch(() => {
+        });
+      }
+      function show(data, m, t) {
+        const index = m / step - 1, rank = data.ranks[index] ?? 1;
+        const increase = (data.ranks[index - 1] ?? rank) - rank;
+        const top = [1e3, 100, 10, 1].find((n) => {
+          const mark = data["top" + n];
+          return rank > n && positive(mark) && mark > m && mark <= m + 1e3;
+        });
+        active = { t, rank, top, threshold: data["top" + top], increase, language: null, remaining: null };
+        gain.hidden = !increase;
+        count.textContent = increase ? pretty(increase) : "";
+        row.hidden = false;
+        hud.classList.add("rallyPaceOn");
+      }
+      function update(m, t) {
+        if (!drive && m > 0) start();
+        if (m >= next) {
+          const point = Math.floor(m / step) * step;
+          next = point + step;
+          if (drive?.data && m - point <= 150) show(drive.data, point, t);
+        }
+        if (!active) return;
+        const age = t - active.t, fadeAt = 2.65;
+        const end = fadeAt + (active.increase ? 1.32 : 0.88);
+        if (age >= end + 0.32) {
+          clear();
+          return;
+        }
+        if (active.language !== langCode()) {
+          active.language = langCode();
+          active.remaining = null;
+          label.textContent = active.top === 1 ? tr("\u0414\u043E \u043F\u0435\u0440\u0432\u043E\u0433\u043E \u043C\u0435\u0441\u0442\u0430") : active.top ? tr("\u0414\u043E \u0442\u043E\u043F-{0}", pretty(active.top)) : tr("\u041C\u0435\u0441\u0442\u043E \u0432 \u0440\u0435\u0439\u0442\u0438\u043D\u0433\u0435");
+          value.textContent = pretty(active.rank);
+        }
+        if (active.top) {
+          const left = Math.max(0, active.threshold - Math.floor(m));
+          if (left !== active.remaining) {
+            value.textContent = unitText(left, "\u043C");
+            active.remaining = left;
+          }
+        }
+        const enter = smooth(age / 0.39), leave = smooth((age - fadeAt) / 0.88);
+        text.style.opacity = enter * (1 - leave);
+        if (active.increase) gain.style.opacity = smooth((age - 0.18) / 0.36) * (1 - smooth((age - fadeAt) / 1.32));
+        row.style.transform = "translateY(" + ((1 - enter) * 4 - leave * 1.5) + "px)";
+        best.style.opacity = smooth((age - end) / 0.32);
+      }
+      return { reset, update };
+    }
     {
       let resetFrames = function() {
         frameStats = { previous: null, ms: 0, n: 0, count: 0, first: 0, last: 0, worst: Infinity, where: 0, slow: 0, width: 0 };
@@ -61365,6 +61502,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         highWater = 0;
         rallyAssisted = null;
         streamAround(roadStation(0));
+        rallyPace?.reset();
         updateLanternWords.reset?.();
         clearKeys();
         resetFrames();
@@ -62524,6 +62662,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           audioDrive.sync();
           if (paint || mode !== "run") {
             draw(mode === "run" ? sat(carry / stepSize) : 1, now);
+            if (rallyPace && mode === "run" && !exportingMovie && !car.crashing && car.wakeAge >= 1.32)
+              rallyPace.update(highWater, car.t);
             if (showHUD && !car.crashing) refresh();
             dirty = false;
           }
@@ -63161,6 +63301,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       const recordKey = (distance = endless) => (distance ? "sever.rally.distance." : "sever" + routeLength + ".time.") + Number(distance && endless ? rallyAssisted ?? assisted : assisted);
       const sprintGuide = endless ? null : createSprintGuide(get);
       const sprintSplits = endless ? null : createSprintSplits(get);
+      const rallyPace = endless && onlineBoard.enabled ? createRallyPace(get) : null;
       const tracker = [{}, {}, {}, {}], current = {}, older = {};
       const motionKeys = ["roadY", "roadPitch", "roadRoll", "poleAge", "polePower", "poleSide", "crashAge", "wakeAge", "crashSpeed", "crashSide", "x", "s", "body", "t", "ht", "headX", "headZ", "seatBack", "headLean", "strikeSide", "strikeUp", "strikeRoll", "strikePitch", "hitHeading", "rough", "distance", "speed", "bodyPitch", "bodyRoll", "roll", "look", "impact", "angle", "gripMotion", "hbReach", "hbLift", "leftGrip", "leftHold", "u", "v", "rpm", "sprayL", "sprayR", "beta", "yawRate", "ax", "az"];
       const put = (o, c) => {
