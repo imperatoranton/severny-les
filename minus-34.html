@@ -56762,143 +56762,443 @@ vec4 wipeMarks(vec2 p){
       for (let z of [-0.181, -0.185, -0.292, -0.303]) barrel(parkLever, trim, 0, 0, z, 0.019, 2e-3);
       barrel(parkLever, rubber, 0, 0, -0.309, 0.016, 9e-3);
       const parkButton = barrel(parkLever, steel, 0, 0, -0.319, 82e-4, 0.018);
-      // VAZ-2107 as a separate car: own high dashboard, instruments, doors,
-      // console, MOMO deep-dish wheel and a vertical hydraulic handbrake.
-      const vazPlastic = mat(0x1a1b1e, 0.82), vazBrown = mat(0x4a3122, 0.76), vazWood = mat(0x6e4526, 0.48), vazRed = mat(0xb3202c, 0.38, 0.3), vazYellow = mat(0xffd21f, 0.5), vazBeige = mat(0x9a8d78, 0.9), vazSeat = mat(0x3d3833, 0.92), vazSuede = mat(0x111114, 0.96);
-      const labelTexture = (text, background, foreground) => {
-        const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
-        const ctx = cv.getContext('2d'); ctx.fillStyle = background; ctx.fillRect(0, 0, 512, 128);
-        ctx.fillStyle = foreground; ctx.font = 'bold 58px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(text, 256, 68);
-        const texture = new T.CanvasTexture(cv); texture.colorSpace = T.SRGBColorSpace; texture.anisotropy = 4; return texture;
+
+      // VAZ-2107 as a separate car: fully modelled cabin with a moulded
+      // high dashboard, deep instrument wells, detailed doors and console,
+      // a dished MOMO wheel and a vertical hydraulic handbrake.
+      const vazDashMat = finish(mat(0x1b1c20, 0.78, 0.02, { side: T.DoubleSide }), [0.16, 0.11, 0.09, 0.22], [0.72, 0.66, 0]);
+      const vazBrown = finish(mat(0x4a3122, 0.74, 0.01, { side: T.DoubleSide }), [0.19, 0.13, 0.10, 0.24], [0.82, 0.72, 0.1]);
+      const vazBeige = finish(mat(0x9a8d78, 0.9, 0, { side: T.DoubleSide }), [0.14, 0.10, 0.08, 0.18], [0.45, 0.5, 0]);
+      const vazSeatMat = finish(mat(0x3d3833, 0.92, 0, { side: T.DoubleSide }), [0.20, 0.15, 0.11, 0.25], [0.9, 0.85, 0.2]);
+      const vazCarpet = finish(mat(0x24211e, 0.97, 0, { side: T.DoubleSide }), [0.22, 0.16, 0.12, 0.28], [0.35, 0.4, 0]);
+      const vazSuede = finish(mat(0x111114, 0.97), [0.18, 0.12, 0.09, 0.2], [0.25, 0.3, 0]);
+      const vazRed = mat(0xb3202c, 0.38, 0.25), vazYellow = mat(0xffd21f, 0.5), vazThread = mat(0xc22a30, 0.8);
+      const vazGlass = new T.MeshPhysicalMaterial({ color: 0xdfeaf2, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.16, clearcoat: 1, clearcoatRoughness: 0.08, side: T.DoubleSide, depthWrite: false });
+      const vazMirrorGlass = new T.MeshPhysicalMaterial({ color: 0xb9c9d4, roughness: 0.08, metalness: 0.85, clearcoat: 1 });
+      const canvasTexture = (w, h, draw) => {
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        draw(cv.getContext('2d'), w, h);
+        const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8; return tex;
       };
-      const vazCabin = group(c); vazCabin.name = 'VAZ-2107 cabin';
-      const VB = (m, x, y, z, w, h, d, r = 0.008, rx = 0, ry = 0, rz = 0) => box(vazCabin, m, x, y, z, w, h, d, r, rx, ry, rz);
-      // High 2107 dashboard: flat angular panel, deep top pad, wood insert.
-      VB(vazPlastic, 0.326, 0.84, -0.705, 1.56, 0.30, 0.07, 0.018, -0.05);
-      VB(vazPlastic, 0.326, 1.005, -0.725, 1.56, 0.07, 0.27, 0.02, -0.09);
-      VB(vazBrown, 0.326, 0.585, -0.685, 1.56, 0.22, 0.06, 0.014, -0.04);
-      VB(vazWood, 0.326, 0.845, -0.662, 1.50, 0.045, 0.016, 0.005, -0.05);
-      VB(black, driverAxisX, 0.90, -0.672, 0.51, 0.235, 0.035, 0.018, -0.05);
-      // Instrument cluster face drawn as the real 2107 layout.
-      const clusterCanvas = document.createElement('canvas'); clusterCanvas.width = 1024; clusterCanvas.height = 448;
-      const cg = clusterCanvas.getContext('2d');
-      cg.fillStyle = '#101114'; cg.fillRect(0, 0, 1024, 448);
-      const gauge = (cx, cy, r, max, step, label, unit) => {
-        cg.fillStyle = '#08090b'; cg.beginPath(); cg.arc(cx, cy, r, 0, 7); cg.fill();
-        cg.strokeStyle = '#3a3f46'; cg.lineWidth = 5; cg.beginPath(); cg.arc(cx, cy, r - 3, 0, 7); cg.stroke();
-        cg.fillStyle = '#f2f0e8'; cg.strokeStyle = '#f2f0e8'; cg.textAlign = 'center'; cg.textBaseline = 'middle';
-        for (let v = 0; v <= max; v += step) {
-          const f = v / max, th = 2.094 - f * 4.189, sx = Math.sin(th), sy = Math.cos(th);
-          cg.lineWidth = v % (step * 2) === 0 ? 6 : 3;
-          cg.beginPath(); cg.moveTo(cx - sx * (r - 18), cy - sy * (r - 18)); cg.lineTo(cx - sx * (r - 38), cy - sy * (r - 38)); cg.stroke();
-          cg.font = 'bold 34px Arial'; cg.fillText(String(v), cx - sx * (r - 68), cy - sy * (r - 68));
+      const woodTex = canvasTexture(1024, 256, (g, w, h) => {
+        const grad = g.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#7a4a24'); grad.addColorStop(0.5, '#5d3418'); grad.addColorStop(1, '#74431f');
+        g.fillStyle = grad; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 90; i++) {
+          g.strokeStyle = i % 3 ? 'rgba(35,17,7,0.35)' : 'rgba(214,150,84,0.28)';
+          g.lineWidth = 1 + (i % 5);
+          g.beginPath();
+          for (let x = 0; x <= w; x += 16) g.lineTo(x, (i * 37) % h + Math.sin(x * 0.012 + i) * 7);
+          g.stroke();
         }
-        cg.font = '600 25px Arial'; cg.fillStyle = '#c9cdd3'; cg.fillText(label, cx, cy + r * 0.42);
-        cg.font = '500 21px Arial'; cg.fillText(unit, cx, cy + r * 0.62);
-      };
-      gauge(262, 213, 150, 8, 1, 'об/мин', 'x1000');
-      gauge(762, 213, 150, 180, 20, 'км/ч', 'LADA 2107');
-      gauge(512, 128, 58, 1, 0.5, 'топливо', '');
-      gauge(512, 292, 58, 120, 40, '°C', '');
-      for (let i = 0; i < 7; i++) { cg.fillStyle = ['#7a1d16', '#6b4d12', '#274d2a', '#333a44', '#6b4d12', '#7a1d16', '#274d2a'][i]; cg.fillRect(412 + i * 30, 392, 22, 16); }
-      const clusterTex = new T.CanvasTexture(clusterCanvas); clusterTex.colorSpace = T.SRGBColorSpace; clusterTex.anisotropy = 8;
-      const clusterFace = piece(vazCabin, new T.PlaneGeometry(0.47, 0.205), new T.MeshBasicMaterial({ map: clusterTex }), driverAxisX, 0.90, -0.652);
-      clusterFace.rotation.x = -0.05;
-      const makeNeedle = (x) => { const n = group(vazCabin, x, 0.905, -0.646); box(n, vazRed, 0, 0.024, 0, 0.0045, 0.052, 0.003, 0.001); barrel(n, black, 0, 0, 0.002, 0.0085, 0.007); return n; };
-      const vazTachNeedle = makeNeedle(driverAxisX - 0.115);
-      const vazSpeedNeedle = makeNeedle(driverAxisX + 0.115);
-      // Vents, centre stack, heater sliders, radio, switches, glovebox.
-      const vent = (x, y, w = 0.17) => { VB(black, x, y, -0.66, w, 0.075, 0.025, 0.008, -0.05); for (let i = -1; i <= 1; i++) VB(trim, x, y + i * 0.02, -0.645, w - 0.025, 0.006, 0.008, 0.002, -0.05); };
-      vent(0.26, 0.93); vent(0.42, 0.93); vent(-0.36, 0.91, 0.14); vent(1.02, 0.91, 0.14);
-      VB(vazPlastic, 0.34, 0.72, -0.66, 0.30, 0.34, 0.055, 0.012, -0.04);
-      VB(black, 0.34, 0.775, -0.628, 0.22, 0.07, 0.02, 0.006);
-      VB(mat(0x1d3a24, 0.4), 0.34, 0.785, -0.616, 0.15, 0.032, 0.006, 0.003);
-      for (let i = 0; i < 3; i++) { VB(black, 0.34, 0.695 - i * 0.045, -0.628, 0.20, 0.012, 0.012, 0.004); VB(silver, 0.29 + i * 0.05, 0.695 - i * 0.045, -0.618, 0.028, 0.02, 0.014, 0.004); }
-      for (let i = 0; i < 4; i++) VB(i === 1 ? vazRed : black, 0.255 + i * 0.057, 0.545, -0.63, 0.042, 0.026, 0.016, 0.004);
-      VB(vazBrown, 0.84, 0.70, -0.66, 0.52, 0.24, 0.03, 0.012, -0.04);
-      VB(black, 0.84, 0.815, -0.642, 0.48, 0.008, 0.01, 0.003);
-      barrel(vazCabin, silver, 0.84, 0.775, -0.64, 0.013, 0.018);
-      const vazBadge = piece(vazCabin, new T.PlaneGeometry(0.26, 0.052), new T.MeshBasicMaterial({ map: labelTexture('LADA 2107', '#2a1a10', '#f3d9ae'), transparent: true }), 0.95, 0.845, -0.65);
-      vazBadge.rotation.x = -0.05;
-      // Angular steering column shroud and ignition lock with key.
-      VB(vazPlastic, driverAxisX, 0.76, -0.585, 0.17, 0.15, 0.30, 0.025, -0.30);
-      barrel(vazCabin, steel, driverAxisX + 0.105, 0.795, -0.53, 0.016, 0.035);
-      VB(black, driverAxisX + 0.105, 0.755, -0.505, 0.012, 0.055, 0.006, 0.003, 0.2);
-      // Transmission tunnel cover over the BMW console.
-      VB(vazPlastic, 0.326, 0.50, -0.18, 0.34, 0.24, 1.05, 0.03, -0.04);
-      VB(vazBrown, 0.326, 0.625, -0.18, 0.30, 0.018, 0.95, 0.008, -0.04);
-      // Flat 2107 door cards with armrest, handle, window crank and speaker.
-      for (const side of [-1, 1]) {
-        const x = side < 0 ? -0.442 : 1.094, inward = side < 0 ? 1 : -1;
-        VB(vazBrown, x, 0.66, -0.18, 0.028, 0.54, 1.08, 0.012);
-        VB(vazPlastic, x, 0.945, -0.18, 0.034, 0.055, 1.08, 0.01);
-        VB(vazPlastic, x + inward * 0.035, 0.70, -0.02, 0.05, 0.06, 0.44, 0.014);
-        VB(black, x + inward * 0.028, 0.82, -0.52, 0.03, 0.035, 0.16, 0.008);
-        VB(silver, x + inward * 0.04, 0.82, -0.52, 0.018, 0.014, 0.12, 0.005);
-        const crank = piece(vazCabin, new T.TorusGeometry(0.035, 0.007, 10, 32), black, x + inward * 0.035, 0.60, -0.46);
-        crank.rotation.y = PI / 2;
-        barrel(vazCabin, black, x + inward * 0.055, 0.565, -0.46, 0.011, 0.035).rotation.z = PI / 2;
-        barrel(vazCabin, black, x + inward * 0.02, 0.50, -0.55, 0.065, 0.025).rotation.z = PI / 2;
-        VB(vazPlastic, x + inward * 0.025, 0.45, 0.08, 0.04, 0.10, 0.42, 0.012);
+      });
+      const vazWood = new T.MeshPhysicalMaterial({ map: woodTex, roughness: 0.42, metalness: 0.02, clearcoat: 0.75, clearcoatRoughness: 0.25 });
+      const labelTexture = (text, background, foreground) => canvasTexture(512, 128, (g) => {
+        g.fillStyle = background; g.fillRect(0, 0, 512, 128);
+        g.fillStyle = foreground; g.font = 'bold 58px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(text, 256, 68);
+      });
+      const vazCabin = group(c); vazCabin.name = 'VAZ-2107 detailed cabin';
+      const VB = (m, x, y, z, w, h, d, r = 0.008, rx = 0, ry = 0, rz = 0) => box(vazCabin, m, x, y, z, w, h, d, r, rx, ry, rz);
+      function vzPanel(parent, m, x, y, z, w, h, depth, r = 0.012, rx = 0, ry = 0, rz = 0) {
+        const s = new T.Shape(), hw = w / 2, hh = h / 2, rr = Math.min(r, hw, hh);
+        s.moveTo(-hw + rr, -hh); s.lineTo(hw - rr, -hh); s.quadraticCurveTo(hw, -hh, hw, -hh + rr);
+        s.lineTo(hw, hh - rr); s.quadraticCurveTo(hw, hh, hw - rr, hh); s.lineTo(-hw + rr, hh);
+        s.quadraticCurveTo(-hw, hh, -hw, hh - rr); s.lineTo(-hw, -hh + rr); s.quadraticCurveTo(-hw, -hh, -hw + rr, -hh);
+        const geo = new T.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: Math.min(0.0035, depth * 0.3), bevelSize: Math.min(0.0035, rr * 0.35), bevelSegments: 3, curveSegments: 10 });
+        geo.translate(0, 0, -depth / 2);
+        const uv = geo.attributes.uv, pos = geo.attributes.position;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, Math.min(1, Math.max(0, (pos.getX(i) + hw) / w)), Math.min(1, Math.max(0, (pos.getY(i) + hh) / h)));
+        const mesh = piece(parent, geo, m, x, y, z); mesh.rotation.set(rx, ry, rz, 'YXZ'); return mesh;
       }
-      // Thin A-pillars, beige headliner, sun visors, passenger seat with headrest.
-      line3(vazCabin, [[-0.415, 1.284, -0.639], [-0.445, 1.09, -0.86], [-0.476, 0.901, -1.082]], 0.027, vazBeige, 24, 10);
-      line3(vazCabin, [[1.066, 1.284, -0.639], [1.096, 1.09, -0.86], [1.127, 0.901, -1.082]], 0.027, vazBeige, 24, 10);
-      VB(vazBeige, 0.326, 1.385, 0.10, 1.58, 0.035, 1.75, 0.015, -0.014);
-      VB(vazBeige, -0.05, 1.275, -0.56, 0.42, 0.018, 0.17, 0.008, 0.38);
-      VB(vazBeige, 0.70, 1.275, -0.56, 0.42, 0.018, 0.17, 0.008, 0.38);
-      VB(vazSeat, 0.686, 0.46, 0.03, 0.50, 0.16, 0.58, 0.045);
-      VB(vazSeat, 0.686, 0.80, 0.30, 0.50, 0.62, 0.16, 0.045, 0.18);
-      VB(vazSeat, 0.686, 1.16, 0.38, 0.26, 0.16, 0.09, 0.035, 0.18);
-      for (let i = 0; i < 4; i++) VB(vazBrown, 0.686, 0.62 + i * 0.13, 0.205 - i * 0.024, 0.34, 0.035, 0.02, 0.008, 0.18);
-      VB(vazSeat, 0, 0.46, 0.03, 0.50, 0.16, 0.58, 0.045);
-      VB(vazSeat, 0, 0.80, 0.30, 0.50, 0.62, 0.16, 0.045, 0.18);
-      VB(vazSeat, 0, 1.16, 0.38, 0.26, 0.16, 0.09, 0.035, 0.18);
-      for (let i = 0; i < 4; i++) VB(vazBrown, 0, 0.62 + i * 0.13, 0.205 - i * 0.024, 0.34, 0.035, 0.02, 0.008, 0.18);
-      VB(black, 0.326, 1.245, -0.645, 0.24, 0.075, 0.025, 0.01, -0.06);
-      VB(mat(0xb9c6cf, 0.12, 0.7), 0.326, 1.245, -0.63, 0.22, 0.06, 0.006, 0.005, -0.06);
-      line3(vazCabin, [[0.326, 1.29, -0.66], [0.326, 1.345, -0.70]], 0.008, black, 8, 8);
-      for (const mx of [-0.53, 1.18]) { VB(black, mx, 1.005, -0.905, 0.15, 0.095, 0.035, 0.012); VB(mat(0xb9c6cf, 0.12, 0.7), mx, 1.005, -0.885, 0.13, 0.075, 0.006, 0.005); }
-      barrel(vazCabin, vazPlastic, driverAxisX, 0.815, -0.60, 0.045, 0.17).rotation.x = PI / 2 - 0.35;
-      // MOMO deep-dish wheel: suede rim, dished spokes, six bolts, horn button.
-      const momoWheel = group(hub, 0, 0, 0.01); momoWheel.name = 'VAZ-2107 MOMO steering wheel';
-      piece(momoWheel, new T.TorusGeometry(0.175, 0.017, 20, 96), vazSuede).name = 'MOMO suede rim';
-      box(momoWheel, vazYellow, 0, 0.175, 0.013, 0.02, 0.04, 0.012, 0.004);
-      box(momoWheel, steel, -0.09, 0, -0.024, 0.165, 0.034, 0.01, 0.005, 0, 0.30);
-      box(momoWheel, steel, 0.09, 0, -0.024, 0.165, 0.034, 0.01, 0.005, 0, -0.30);
-      box(momoWheel, steel, 0, -0.09, -0.024, 0.034, 0.165, 0.01, 0.005, -0.30);
-      for (const [hx, hy] of [[-0.105, 0], [-0.065, 0], [0.065, 0], [0.105, 0], [0, -0.065], [0, -0.105]]) barrel(momoWheel, black, hx, hy, -0.012, 0.009, 0.016);
-      barrel(momoWheel, black, 0, 0, -0.075, 0.031, 0.055);
-      barrel(momoWheel, steel, 0, 0, -0.038, 0.043, 0.045);
-      barrel(momoWheel, black, 0, 0, 0.002, 0.037, 0.02);
-      for (let i = 0; i < 6; i++) { const a = i * PI / 3 + PI / 6; barrel(momoWheel, silver, 0.032 * Math.cos(a), 0.032 * Math.sin(a), 0.008, 0.0045, 0.01); }
-      piece(momoWheel, new T.PlaneGeometry(0.072, 0.019), new T.MeshBasicMaterial({ map: labelTexture('MOMO', '#111114', '#ffffff'), transparent: true }), 0, 0, 0.014);
-      // Vertical hydraulic handbrake: bolted base, master cylinder, reservoir, hoses.
+      function vzDisc(parent, m, x, y, z, r, depth, seg = 48) {
+        const mesh = piece(parent, new T.CylinderGeometry(r, r, depth, seg), m, x, y, z);
+        mesh.rotation.x = PI / 2; return mesh;
+      }
+      function vzRing(parent, m, x, y, z, radius, tube, rx = 0, ry = 0, rz = 0, arc = PI * 2) {
+        const mesh = piece(parent, new T.TorusGeometry(radius, tube, 14, 72, arc), m, x, y, z);
+        mesh.rotation.set(rx, ry, rz, 'YXZ'); return mesh;
+      }
+      const vzTube = (parent, m, pts, r, steps = 36) => line3(parent, pts, r, m, steps, 10);
+      function vzScrew(parent, x, y, z, r = 0.006, ry = 0) {
+        const g = group(parent, x, y, z); g.rotation.y = ry;
+        vzDisc(g, silver, 0, 0, 0, r, 0.004, 24);
+        box(g, black, 0, 0, 0.0025, r * 1.45, r * 0.32, 0.002, 0.0005, 0, 0, 0.6);
+        return g;
+      }
+      function vzKnob(parent, x, y, z, r, depth, m = black) {
+        const g = group(parent, x, y, z);
+        vzDisc(g, m, 0, 0, 0, r, depth, 40);
+        vzRing(g, trim, 0, 0, depth / 2, r * 0.82, 0.0025);
+        for (let i = 0; i < 18; i++) {
+          const a = i * PI / 9;
+          box(g, rubber, Math.cos(a) * r, Math.sin(a) * r, 0, 0.003, 0.006, depth * 0.92, 0.001, 0, 0, a);
+        }
+        return g;
+      }
+      // Moulded dashboard shell: crowned top pad, segmented fascia, lower knee panel.
+      mouldMesh(vazCabin, vazDashMat, 'VAZ moulded dashboard top', 56, 18, (u, v) => {
+        const x = mix(-0.46, 1.11, u), edge = Math.pow(Math.abs(u - 0.5) * 2, 2);
+        const z = mix(-0.965, -0.62, v);
+        const y = 0.962 + 0.052 * Math.sin(v * PI * 0.72) - 0.02 * edge - 0.012 * Math.exp(-Math.pow((x - driverAxisX) / 0.24, 2)) * v;
+        return [x, y, z];
+      });
+      VB(black, 0.326, 0.79, -0.76, 1.58, 0.42, 0.16, 0.03, -0.04);
+      vzPanel(vazCabin, vazDashMat, -0.27, 0.835, -0.695, 0.40, 0.31, 0.065, 0.025, -0.05, 0.035);
+      vzPanel(vazCabin, vazDashMat, 0.34, 0.835, -0.70, 0.50, 0.31, 0.065, 0.025, -0.05);
+      vzPanel(vazCabin, vazDashMat, 0.885, 0.835, -0.695, 0.47, 0.31, 0.065, 0.025, -0.05, -0.035);
+      vzPanel(vazCabin, vazWood, 0.34, 0.858, -0.662, 0.46, 0.052, 0.018, 0.008, -0.05);
+      vzPanel(vazCabin, vazWood, 0.885, 0.858, -0.657, 0.43, 0.052, 0.018, 0.008, -0.05, -0.035);
+      vzPanel(vazCabin, vazWood, -0.385, 0.858, -0.657, 0.13, 0.052, 0.018, 0.008, -0.05, 0.035);
+      mouldMesh(vazCabin, vazBrown, 'VAZ lower dashboard', 44, 12, (u, v) => {
+        const x = mix(-0.45, 1.10, u);
+        return [x, mix(0.50, 0.71, v), -0.705 + 0.045 * Math.sin(v * PI) - 0.018 * Math.pow(Math.abs(u - 0.5) * 2, 2)];
+      });
+      for (const sx of [-0.065, 0.60]) vzTube(vazCabin, rubber, [[sx, 0.70, -0.655], [sx, 0.86, -0.65], [sx, 0.985, -0.665]], 0.0035, 20);
+      for (let i = 0; i < 9; i++) {
+        const x = -0.34 + i * 0.165;
+        VB(black, x, 1.012, -0.855, 0.105, 0.012, 0.055, 0.005, -0.42);
+        for (let j = -1; j <= 1; j++) VB(trim, x + j * 0.028, 1.018, -0.848, 0.006, 0.006, 0.045, 0.002, -0.42);
+      }
+      // Deep instrument cluster with individual wells, bezels, needles and glass.
+      mouldMesh(vazCabin, vazDashMat, 'VAZ cluster hood', 36, 14, (u, v) => {
+        const x = mix(-0.34, 0.24, u), crown = Math.sin(u * PI);
+        return [x, 0.985 + 0.055 * crown * Math.sin(v * PI * 0.85), mix(-0.80, -0.585, v)];
+      });
+      vzPanel(vazCabin, black, driverAxisX, 0.90, -0.685, 0.56, 0.27, 0.085, 0.035, -0.05);
+      vzPanel(vazCabin, vazDashMat, driverAxisX, 0.90, -0.645, 0.525, 0.24, 0.025, 0.028, -0.05);
+      const dialTexture = (max, step, label, unit, redFrom) => canvasTexture(1024, 1024, (g) => {
+        const grad = g.createRadialGradient(512, 512, 80, 512, 512, 512);
+        grad.addColorStop(0, '#1a1c20'); grad.addColorStop(0.75, '#0b0c0e'); grad.addColorStop(1, '#050607');
+        g.fillStyle = grad; g.fillRect(0, 0, 1024, 1024);
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        for (let v = 0; v <= max + 1e-6; v += step / 2) {
+          const f = v / max, th = 2.094 - f * 4.189, major = Math.abs(v / step - Math.round(v / step)) < 0.01;
+          const r1 = major ? 392 : 420, r2 = 462;
+          g.strokeStyle = redFrom !== null && v >= redFrom ? '#d33a2c' : '#f2f0e8';
+          g.lineWidth = major ? 13 : 6;
+          g.beginPath();
+          g.moveTo(512 - Math.sin(th) * r1, 512 - Math.cos(th) * r1);
+          g.lineTo(512 - Math.sin(th) * r2, 512 - Math.cos(th) * r2);
+          g.stroke();
+          if (major) {
+            g.fillStyle = redFrom !== null && v >= redFrom ? '#e05243' : '#f2f0e8';
+            g.font = 'bold 76px Arial';
+            g.fillText(String(Math.round(v * 10) / 10), 512 - Math.sin(th) * 318, 512 - Math.cos(th) * 318);
+          }
+        }
+        g.fillStyle = '#c9cdd3'; g.font = '600 52px Arial'; g.fillText(label, 512, 690);
+        g.font = '500 44px Arial'; g.fillText(unit, 512, 752);
+      });
+      function vzGauge(cx, cy, r, max, step, label, unit, redFrom = null) {
+        const g = group(vazCabin, cx, cy, -0.665); g.rotation.x = -0.05;
+        const wall = piece(g, new T.CylinderGeometry(r + 0.013, r + 0.017, 0.045, 64, 1, true), vazDashMat, 0, 0, 0);
+        wall.rotation.x = PI / 2;
+        vzDisc(g, black, 0, 0, -0.022, r + 0.013, 0.008, 64);
+        const tex = dialTexture(max, step, label, unit, redFrom);
+        const face = piece(g, new T.CircleGeometry(r, 72), new T.MeshStandardMaterial({ map: tex, roughness: 0.55, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.16 }), 0, 0, 0.012);
+        face.name = 'VAZ gauge face ' + label;
+        for (let v = 0; v <= max + 1e-6; v += step / 2) {
+          const f = v / max, th = 2.094 - f * 4.189, major = Math.abs(v / step - Math.round(v / step)) < 0.01;
+          const rad = r * 0.855;
+          box(g, redFrom !== null && v >= redFrom ? vazRed : mat(0xf2f0e8, 0.5), -Math.sin(th) * rad, Math.cos(th) * rad, 0.016, major ? 0.0045 : 0.0025, major ? r * 0.16 : r * 0.09, 0.003, 0.001, 0, 0, th);
+        }
+        const needle = group(g, 0, 0, 0.022);
+        const ns = new T.Shape();
+        ns.moveTo(-0.0035, -r * 0.24); ns.lineTo(0.0035, -r * 0.24); ns.lineTo(0.0012, r * 0.78); ns.lineTo(-0.0012, r * 0.78); ns.closePath();
+        const needleGeo = new T.ExtrudeGeometry(ns, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 2 });
+        piece(needle, needleGeo, vazRed, 0, 0, 0);
+        vzDisc(needle, black, 0, 0, 0.004, r * 0.11, 0.008, 32);
+        vzDisc(needle, silver, 0, 0, 0.009, r * 0.045, 0.004, 24);
+        const glass = piece(g, new T.CircleGeometry(r + 0.006, 72), vazGlass, 0, 0, 0.034);
+        glass.renderOrder = 6;
+        vzRing(g, trim, 0, 0, 0.035, r + 0.008, 0.0055);
+        vzRing(g, black, 0, 0, 0.028, r + 0.014, 0.004);
+        return needle;
+      }
+      const vazTachNeedle = vzGauge(driverAxisX - 0.128, 0.905, 0.082, 8, 1, 'об/мин', 'x1000', 6);
+      const vazSpeedNeedle = vzGauge(driverAxisX + 0.128, 0.905, 0.082, 180, 20, 'км/ч', 'LADA 2107', 160);
+      const vazFuelNeedle = vzGauge(driverAxisX, 0.968, 0.031, 1, 0.5, 'топливо', '');
+      const vazTempNeedle = vzGauge(driverAxisX, 0.842, 0.031, 120, 40, '°C', '', 100);
+      vazFuelNeedle.rotation.z = -0.7; vazTempNeedle.rotation.z = 0.55;
+      vzPanel(vazCabin, black, driverAxisX, 0.782, -0.638, 0.30, 0.032, 0.014, 0.006, -0.05);
+      const lampColors = [0xd33a2c, 0xe0a52c, 0x3fae5a, 0x3a7bd5, 0xe0a52c, 0xd33a2c, 0x3fae5a];
+      lampColors.forEach((col, i) => {
+        const x = driverAxisX - 0.117 + i * 0.039;
+        vzPanel(vazCabin, mat(col, 0.35, 0, { emissive: col, emissiveIntensity: 0.28 }), x, 0.782, -0.628, 0.028, 0.018, 0.008, 0.004, -0.05);
+      });
+      const odoTex = canvasTexture(512, 96, (g) => {
+        g.fillStyle = '#070809'; g.fillRect(0, 0, 512, 96); g.fillStyle = '#f2f0e8';
+        g.font = 'bold 62px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('0 4 2 1 7 0', 256, 52);
+      });
+      vzPanel(vazCabin, black, driverAxisX + 0.128, 0.842, -0.642, 0.105, 0.026, 0.01, 0.004, -0.05);
+      const odo = piece(vazCabin, new T.PlaneGeometry(0.095, 0.018), new T.MeshStandardMaterial({ map: odoTex, roughness: 0.4, emissive: 0xffffff, emissiveMap: odoTex, emissiveIntensity: 0.12 }), driverAxisX + 0.128, 0.842, -0.636);
+      odo.rotation.x = -0.05;
+      // Centre stack: louvred vents, radio, heater sliders and rocker switches.
+      const vazStack = group(vazCabin, 0.34, 0.715, -0.655); vazStack.rotation.x = -0.055;
+      vzPanel(vazStack, vazDashMat, 0, 0, -0.018, 0.315, 0.37, 0.055, 0.02);
+      function vzVent(parent, x, y, w = 0.125, h = 0.068) {
+        const g = group(parent, x, y, 0.012);
+        vzPanel(g, black, 0, 0, 0, w, h, 0.022, 0.008);
+        box(g, mat(0x050607, 0.95), 0, 0, 0.008, w - 0.018, h - 0.016, 0.012, 0.004);
+        for (let i = 0; i < 4; i++) box(g, trim, 0, -h / 2 + 0.014 + i * (h - 0.028) / 3, 0.017, w - 0.026, 0.005, 0.014, 0.002, 0.48);
+        for (let i = -2; i <= 2; i++) box(g, rubber, i * w / 6, 0, 0.019, 0.0035, h - 0.024, 0.006, 0.001);
+        const wheel = vzDisc(g, rubber, 0, -h / 2 - 0.004, 0.014, 0.011, 0.018, 28); wheel.rotation.z = PI / 2;
+        return g;
+      }
+      vzVent(vazStack, -0.082, 0.128); vzVent(vazStack, 0.082, 0.128);
+      vzVent(vazCabin, -0.39, 0.925, 0.115, 0.062); vzVent(vazCabin, 1.045, 0.925, 0.115, 0.062);
+      vzPanel(vazStack, black, 0, 0.045, 0.014, 0.245, 0.082, 0.025, 0.008);
+      const radioTex = canvasTexture(512, 128, (g) => {
+        g.fillStyle = '#0d2417'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#7dffb0';
+        g.font = 'bold 58px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FM 101.7', 256, 68);
+      });
+      const radioFace = piece(vazStack, new T.PlaneGeometry(0.145, 0.036), new T.MeshStandardMaterial({ map: radioTex, roughness: 0.35, emissive: 0xffffff, emissiveMap: radioTex, emissiveIntensity: 0.55 }), 0, 0.062, 0.029);
+      box(vazStack, black, 0, 0.025, 0.028, 0.15, 0.008, 0.006, 0.002);
+      vzKnob(vazStack, -0.098, 0.045, 0.028, 0.021, 0.02); vzKnob(vazStack, 0.098, 0.045, 0.028, 0.021, 0.02);
+      for (let i = 0; i < 6; i++) vzPanel(vazStack, trim, -0.0625 + i * 0.025, -0.002, 0.026, 0.019, 0.013, 0.01, 0.003);
+      for (let i = 0; i < 3; i++) {
+        const y = -0.045 - i * 0.042;
+        vzPanel(vazStack, black, 0, y, 0.014, 0.225, 0.026, 0.016, 0.006);
+        box(vazStack, rubber, 0, y, 0.024, 0.185, 0.006, 0.006, 0.002);
+        for (let j = 0; j <= 4; j++) box(vazStack, silver, -0.08 + j * 0.04, y + 0.009, 0.025, 0.003, 0.007, 0.004, 0.001);
+        vzPanel(vazStack, silver, -0.045 + i * 0.045, y, 0.032, 0.03, 0.02, 0.016, 0.005);
+      }
+      const switchCols = [black, vazRed, black, black];
+      switchCols.forEach((m, i) => {
+        const x = -0.088 + i * 0.059;
+        vzPanel(vazStack, black, x, -0.182, 0.012, 0.05, 0.034, 0.014, 0.005);
+        vzPanel(vazStack, m, x, -0.182, 0.024, 0.042, 0.027, 0.012, 0.004, i % 2 ? 0.14 : -0.14);
+        box(vazStack, mat(0xf2f0e8, 0.5), x, -0.174, 0.032, 0.014, 0.003, 0.003, 0.001, i % 2 ? 0.14 : -0.14);
+      });
+      // Glovebox with a real gap, handle, lock and badge plate.
+      vzPanel(vazCabin, black, 0.885, 0.685, -0.668, 0.47, 0.25, 0.025, 0.018, -0.04, -0.02);
+      vzPanel(vazCabin, vazBrown, 0.885, 0.685, -0.652, 0.445, 0.228, 0.028, 0.016, -0.04, -0.02);
+      vzPanel(vazCabin, black, 0.885, 0.775, -0.632, 0.19, 0.028, 0.018, 0.008, -0.04);
+      vzDisc(vazCabin, silver, 0.885, 0.735, -0.63, 0.014, 0.016, 32);
+      box(vazCabin, black, 0.885, 0.735, -0.62, 0.004, 0.016, 0.004, 0.001);
+      const badge = vzPanel(vazCabin, new T.MeshStandardMaterial({ map: labelTexture('LADA 2107', '#2a1a10', '#f3d9ae'), roughness: 0.4, metalness: 0.25 }), 0.99, 0.845, -0.632, 0.20, 0.04, 0.008, 0.004, -0.05, -0.035);
+      badge.name = 'VAZ glovebox badge';
+      // Steering column shroud, stalks, ignition lock and key.
+      const shroud = piece(vazCabin, new T.CylinderGeometry(0.078, 0.088, 0.31, 48), vazDashMat, driverAxisX, 0.795, -0.585);
+      shroud.rotation.x = PI / 2 - 0.32; shroud.scale.set(1.08, 1, 0.82);
+      vzTube(vazCabin, rubber, [[driverAxisX - 0.082, 0.80, -0.47], [driverAxisX - 0.088, 0.82, -0.60], [driverAxisX - 0.080, 0.85, -0.72]], 0.003, 24);
+      vzTube(vazCabin, rubber, [[driverAxisX + 0.082, 0.80, -0.47], [driverAxisX + 0.088, 0.82, -0.60], [driverAxisX + 0.080, 0.85, -0.72]], 0.003, 24);
+      for (const side of [-1, 1]) {
+        vzTube(vazCabin, trim, [[driverAxisX + side * 0.055, 0.825, -0.55], [driverAxisX + side * 0.14, 0.845, -0.53], [driverAxisX + side * 0.205, 0.862, -0.52]], 0.0075, 24);
+        VB(black, driverAxisX + side * 0.225, 0.865, -0.518, 0.055, 0.024, 0.026, 0.008, 0, 0, side * 0.18);
+        for (let i = 0; i < 3; i++) VB(silver, driverAxisX + side * (0.212 + i * 0.013), 0.878, -0.512, 0.006, 0.003, 0.004, 0.001);
+      }
+      vzDisc(vazCabin, steel, driverAxisX + 0.095, 0.80, -0.545, 0.017, 0.035, 32);
+      vzRing(vazCabin, silver, driverAxisX + 0.105, 0.765, -0.515, 0.018, 0.003, 0.3, 0.2);
+      vzPanel(vazCabin, black, driverAxisX + 0.108, 0.725, -0.50, 0.028, 0.055, 0.008, 0.006, 0.25, 0, 0.15);
+      // Pedals, footrest and lower driver trim.
+      const pedal = (x, w, h, y = 0.43) => {
+        vzTube(vazCabin, steel, [[x, 0.60, -0.84], [x, 0.50, -0.76], [x, y + 0.03, -0.715]], 0.008, 20);
+        vzPanel(vazCabin, black, x, y, -0.70, w, h, 0.018, 0.008, -0.48);
+        for (let i = 0; i < 4; i++) VB(rubber, x, y - h / 2 + 0.018 + i * (h - 0.036) / 3, -0.688 + i * 0.004, w - 0.018, 0.007, 0.008, 0.002, -0.48);
+      };
+      pedal(-0.175, 0.075, 0.11); pedal(-0.065, 0.085, 0.11); pedal(0.055, 0.055, 0.17, 0.46);
+      vzPanel(vazCabin, vazCarpet, -0.30, 0.45, -0.72, 0.09, 0.20, 0.02, 0.01, -0.42);
+      vzPanel(vazCabin, vazDashMat, -0.34, 0.62, -0.655, 0.20, 0.13, 0.025, 0.012, -0.04, 0.04);
+      vzTube(vazCabin, trim, [[-0.40, 0.58, -0.68], [-0.40, 0.52, -0.64], [-0.36, 0.50, -0.62]], 0.007, 20);
+      // Transmission tunnel, carpet, mats and stitching.
+      mouldMesh(vazCabin, vazCarpet, 'VAZ transmission tunnel top', 24, 28, (u, v) => {
+        const x = mix(0.155, 0.50, u), z = mix(-0.66, 0.42, v);
+        const crown = Math.sin(u * PI);
+        return [x, 0.545 + 0.055 * crown - 0.035 * v + 0.025 * Math.exp(-Math.pow((z + 0.38) / 0.16, 2)), z];
+      });
+      for (const sideX of [0.162, 0.492]) {
+        vzPanel(vazCabin, vazCarpet, sideX, 0.46, -0.12, 1.02, 0.24, 0.025, 0.02, 0, PI / 2);
+        vzTube(vazCabin, vazThread, [[sideX + (sideX < 0.326 ? -0.016 : 0.016), 0.555, -0.58], [sideX + (sideX < 0.326 ? -0.016 : 0.016), 0.545, -0.10], [sideX + (sideX < 0.326 ? -0.016 : 0.016), 0.52, 0.34]], 0.0018, 32);
+      }
+      for (const mx of [-0.05, 0.70]) {
+        vzPanel(vazCabin, vazCarpet, mx, 0.355, -0.38, 0.42, 0.58, 0.018, 0.025, -PI / 2);
+        for (let i = 0; i < 6; i++) VB(rubber, mx, 0.368, -0.60 + i * 0.09, 0.36, 0.006, 0.018, 0.003);
+      }
+      vzPanel(vazCabin, black, 0.326, 0.575, -0.055, 0.20, 0.035, 0.16, 0.012, -0.04);
+      vzPanel(vazCabin, trim, 0.326, 0.596, -0.055, 0.17, 0.012, 0.13, 0.005, -0.04);
+      // Detailed door cards: insert, armrest, crank, speaker, pocket and seals.
+      for (const side of [-1, 1]) {
+        const x = side < 0 ? -0.452 : 1.104, inward = side < 0 ? 1 : -1;
+        const doorVaz = group(vazCabin, x, 0, 0); doorVaz.name = side < 0 ? 'VAZ left door' : 'VAZ right door';
+        vzPanel(doorVaz, vazBrown, 0, 0.66, -0.16, 1.10, 0.56, 0.032, 0.028, 0, PI / 2);
+        vzPanel(doorVaz, vazDashMat, inward * 0.020, 0.735, -0.18, 0.82, 0.34, 0.020, 0.025, 0, PI / 2);
+        vzPanel(doorVaz, vazWood, inward * 0.034, 0.875, -0.18, 0.86, 0.045, 0.012, 0.006, 0, PI / 2);
+        barrel(doorVaz, vazDashMat, inward * 0.018, 0.955, -0.16, 0.034, 1.10);
+        vzTube(doorVaz, vazThread, [[inward * 0.034, 0.585, -0.56], [inward * 0.034, 0.585, 0.20], [inward * 0.034, 0.885, 0.20], [inward * 0.034, 0.885, -0.56], [inward * 0.034, 0.585, -0.56]], 0.0018, 48);
+        box(doorVaz, vazDashMat, inward * 0.058, 0.695, -0.02, 0.075, 0.068, 0.47, 0.026);
+        box(doorVaz, vazBrown, inward * 0.045, 0.625, 0.10, 0.055, 0.10, 0.20, 0.018, 0.25);
+        vzPanel(doorVaz, black, inward * 0.040, 0.825, -0.52, 0.17, 0.045, 0.018, 0.008, 0, PI / 2);
+        box(doorVaz, silver, inward * 0.055, 0.825, -0.52, 0.018, 0.016, 0.125, 0.005);
+        const crankBase = barrel(doorVaz, black, inward * 0.035, 0.60, -0.46, 0.026, 0.028); crankBase.rotation.z = PI / 2;
+        box(doorVaz, trim, inward * 0.058, 0.565, -0.425, 0.014, 0.085, 0.018, 0.005, 0.7);
+        const crankKnob = barrel(doorVaz, black, inward * 0.075, 0.535, -0.395, 0.013, 0.045); crankKnob.rotation.z = PI / 2;
+        const speaker = group(doorVaz, inward * 0.032, 0.50, -0.55); speaker.rotation.y = PI / 2;
+        vzDisc(speaker, black, 0, 0, 0, 0.072, 0.018, 48);
+        vzRing(speaker, trim, 0, 0, 0.012, 0.064, 0.005);
+        vzRing(speaker, rubber, 0, 0, 0.014, 0.045, 0.004);
+        vzDisc(speaker, vazDashMat, 0, 0, 0.016, 0.020, 0.008, 32);
+        for (let i = 0; i < 12; i++) { const a = i * PI / 6; vzDisc(speaker, rubber, Math.cos(a) * 0.054, Math.sin(a) * 0.054, 0.015, 0.004, 0.006, 12); }
+        vzPanel(doorVaz, vazDashMat, inward * 0.038, 0.455, 0.08, 0.46, 0.13, 0.035, 0.018, 0, PI / 2);
+        box(doorVaz, black, inward * 0.058, 0.505, 0.08, 0.012, 0.018, 0.40, 0.005);
+        for (const [sy, sz] of [[0.90, -0.62], [0.90, 0.28], [0.43, -0.62], [0.43, 0.28]]) vzScrew(doorVaz, inward * 0.040, sy, sz, 0.006, PI / 2);
+        vzTube(doorVaz, rubber, [[inward * 0.008, 0.98, -0.68], [inward * 0.008, 1.30, -0.58], [inward * 0.008, 1.335, 0.28], [inward * 0.008, 0.98, 0.34]], 0.014, 48);
+        vzTube(doorVaz, vazBeige, [[inward * 0.020, 0.99, -0.66], [inward * 0.020, 1.285, -0.56], [inward * 0.020, 1.315, 0.27]], 0.010, 40);
+      }
+      // Headliner, A-pillars, visors, dome light and grab handles.
+      mouldMesh(vazCabin, vazBeige, 'VAZ headliner', 36, 24, (u, v) => {
+        const x = mix(-0.44, 1.09, u), z = mix(-0.70, 0.78, v);
+        return [x, 1.405 - 0.035 * Math.pow(Math.abs(u - 0.5) * 2, 2) - 0.018 * Math.pow(Math.abs(v - 0.45) * 2, 2), z];
+      });
+      vzTube(vazCabin, vazBeige, [[-0.415, 1.29, -0.64], [-0.45, 1.09, -0.86], [-0.478, 0.90, -1.08]], 0.030, 32);
+      vzTube(vazCabin, vazBeige, [[1.067, 1.29, -0.64], [1.102, 1.09, -0.86], [1.130, 0.90, -1.08]], 0.030, 32);
+      vzTube(vazCabin, rubber, [[-0.398, 1.285, -0.63], [-0.432, 1.09, -0.845], [-0.460, 0.905, -1.065]], 0.011, 32);
+      vzTube(vazCabin, rubber, [[1.050, 1.285, -0.63], [1.084, 1.09, -0.845], [1.112, 0.905, -1.065]], 0.011, 32);
+      for (const vx of [-0.05, 0.70]) {
+        vzPanel(vazCabin, vazBeige, vx, 1.275, -0.555, 0.43, 0.175, 0.020, 0.025, 0.38);
+        vzPanel(vazCabin, vazBrown, vx, 1.262, -0.535, 0.20, 0.10, 0.008, 0.012, 0.38);
+        barrel(vazCabin, trim, vx - 0.16, 1.345, -0.63, 0.008, 0.10).rotation.z = PI / 2;
+        VB(black, vx + 0.17, 1.335, -0.615, 0.035, 0.025, 0.035, 0.006);
+      }
+      vzPanel(vazCabin, black, 0.326, 1.392, 0.05, 0.20, 0.11, 0.018, 0.018, -PI / 2);
+      vzPanel(vazCabin, mat(0xfff2cf, 0.35, 0, { emissive: 0xffdf9e, emissiveIntensity: 0.35 }), 0.326, 1.380, 0.05, 0.16, 0.075, 0.010, 0.012, -PI / 2);
+      for (const hx of [-0.38, 1.03]) vzTube(vazCabin, vazBeige, [[hx, 1.345, -0.25], [hx + (hx < 0.326 ? 0.035 : -0.035), 1.305, -0.05], [hx, 1.345, 0.15]], 0.011, 32);
+      // Sculpted front seats with bolsters, seams, headrests and recline knobs.
+      function vzSeat(sx) {
+        const g = group(vazCabin, sx, 0, 0);
+        vzPanel(g, vazSeatMat, 0, 0.455, 0.03, 0.50, 0.58, 0.15, 0.055, -PI / 2);
+        vzPanel(g, vazSeatMat, 0, 0.80, 0.30, 0.50, 0.64, 0.15, 0.055, 0.18);
+        for (const side of [-1, 1]) {
+          const bolster = piece(g, new T.SphereGeometry(1, 32, 20), vazSeatMat, side * 0.205, 0.50, 0.02);
+          bolster.scale.set(0.085, 0.075, 0.27);
+          const backBolster = piece(g, new T.SphereGeometry(1, 32, 20), vazSeatMat, side * 0.205, 0.82, 0.24);
+          backBolster.scale.set(0.080, 0.27, 0.085); backBolster.rotation.x = 0.18;
+        }
+        for (let i = 0; i < 4; i++) {
+          vzPanel(g, vazBrown, 0, 0.535, -0.16 + i * 0.13, 0.34, 0.075, 0.018, 0.012, -PI / 2);
+          vzPanel(g, vazBrown, 0, 0.62 + i * 0.13, 0.205 - i * 0.024, 0.34, 0.055, 0.020, 0.010, 0.18);
+        }
+        vzTube(g, vazThread, [[-0.17, 0.545, -0.22], [-0.17, 0.545, 0.24]], 0.0018, 24);
+        vzTube(g, vazThread, [[0.17, 0.545, -0.22], [0.17, 0.545, 0.24]], 0.0018, 24);
+        for (const px of [-0.075, 0.075]) barrel(g, steel, px, 1.13, 0.365, 0.008, 0.11, 0).rotation.x = 0.18;
+        vzPanel(g, vazSeatMat, 0, 1.20, 0.395, 0.27, 0.17, 0.095, 0.04, 0.18);
+        const recline = vzDisc(g, black, sx < 0.326 ? -0.27 : 0.27, 0.52, 0.28, 0.038, 0.025, 36); recline.rotation.z = PI / 2;
+        box(g, black, 0, 0.36, 0.05, 0.42, 0.05, 0.42, 0.015);
+        return g;
+      }
+      vzSeat(0); vzSeat(0.686);
+      vzPanel(vazCabin, vazSeatMat, 0.326, 0.52, 0.68, 1.45, 0.55, 0.16, 0.05, -PI / 2);
+      vzPanel(vazCabin, vazSeatMat, 0.326, 0.82, 0.88, 1.45, 0.58, 0.15, 0.05, 0.16);
+      // Mirrors with housings, glass and ball-joint stalks.
+      vzTube(vazCabin, black, [[0.326, 1.345, -0.70], [0.326, 1.305, -0.665], [0.326, 1.272, -0.65]], 0.009, 24);
+      piece(vazCabin, new T.SphereGeometry(0.017, 24, 16), black, 0.326, 1.262, -0.648);
+      vzPanel(vazCabin, black, 0.326, 1.242, -0.645, 0.255, 0.088, 0.032, 0.018, -0.06);
+      vzPanel(vazCabin, vazMirrorGlass, 0.326, 1.242, -0.626, 0.232, 0.068, 0.007, 0.012, -0.06);
+      VB(black, 0.326, 1.188, -0.632, 0.055, 0.018, 0.018, 0.005, -0.25);
+      for (const side of [-1, 1]) {
+        const mx = side < 0 ? -0.535 : 1.187;
+        vzTube(vazCabin, black, [[mx - side * 0.055, 0.985, -0.88], [mx - side * 0.02, 1.0, -0.90], [mx, 1.005, -0.905]], 0.011, 24);
+        vzPanel(vazCabin, black, mx, 1.008, -0.905, 0.155, 0.10, 0.038, 0.018, 0, side * 0.10);
+        vzPanel(vazCabin, vazMirrorGlass, mx, 1.008, -0.883, 0.134, 0.080, 0.007, 0.012, 0, side * 0.10);
+      }
+      // MOMO deep-dish wheel: stitched suede rim, holed dished spokes,
+      // quick-release hub, six Allen bolts and a recessed horn button.
+      const momoWheel = group(hub, 0, 0, 0.012); momoWheel.name = 'VAZ-2107 MOMO steering wheel';
+      piece(momoWheel, new T.TorusGeometry(0.175, 0.0175, 24, 128), vazSuede).name = 'MOMO suede rim';
+      for (let i = 0; i < 64; i++) {
+        const a = i * PI / 32;
+        if (Math.abs(Math.sin(a)) > 0.985 && Math.cos(a) > 0) continue;
+        box(momoWheel, vazThread, Math.cos(a) * 0.175, Math.sin(a) * 0.175, 0.0165, 0.003, 0.011, 0.0025, 0.001, 0, 0, a + PI / 2 + (i % 2 ? 0.45 : -0.45));
+      }
+      vzPanel(momoWheel, vazYellow, 0, 0.175, 0.014, 0.020, 0.042, 0.010, 0.004);
+      function momoSpoke(angle) {
+        const s = new T.Shape();
+        s.moveTo(0.018, -0.026); s.lineTo(0.158, -0.017); s.quadraticCurveTo(0.176, 0, 0.158, 0.017);
+        s.lineTo(0.018, 0.026); s.quadraticCurveTo(0.004, 0, 0.018, -0.026);
+        for (const hx of [0.072, 0.112]) {
+          const hole = new T.Path(); hole.absarc(hx, 0, 0.0095, 0, PI * 2, true); s.holes.push(hole);
+        }
+        const geo = new T.ExtrudeGeometry(s, { depth: 0.009, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 3, curveSegments: 24 });
+        geo.translate(0, 0, -0.0045);
+        const spokeMount = group(momoWheel, 0, 0, -0.030);
+        spokeMount.rotation.z = angle;
+        const spoke = piece(spokeMount, geo, steel, 0, 0, 0);
+        spoke.rotation.y = -0.16;
+        return spokeMount;
+      }
+      momoSpoke(0); momoSpoke(PI); momoSpoke(-PI / 2);
+      barrel(momoWheel, black, 0, 0, -0.082, 0.031, 0.060);
+      barrel(momoWheel, steel, 0, 0, -0.045, 0.044, 0.045);
+      vzRing(momoWheel, vazRed, 0, 0, -0.026, 0.046, 0.005);
+      barrel(momoWheel, black, 0, 0, -0.006, 0.041, 0.026);
+      for (let i = 0; i < 6; i++) {
+        const a = i * PI / 3 + PI / 6, bx = Math.cos(a) * 0.032, by = Math.sin(a) * 0.032;
+        vzDisc(momoWheel, silver, bx, by, 0.009, 0.0052, 0.009, 24);
+        const socket = vzDisc(momoWheel, black, bx, by, 0.014, 0.0028, 0.003, 6); socket.rotation.z = a;
+      }
+      vzDisc(momoWheel, black, 0, 0, 0.008, 0.027, 0.012, 48);
+      const horn = piece(momoWheel, new T.CircleGeometry(0.024, 48), new T.MeshStandardMaterial({ map: labelTexture('MOMO', '#111114', '#ffffff'), roughness: 0.45 }), 0, 0, 0.015);
+      horn.name = 'MOMO horn button';
+      // Vertical hydraulic handbrake: slotted base, cheek plates, master
+      // cylinder, translucent reservoir, braided hoses and a return spring.
       const hydro = group(c, 0.22, 0.615, -0.28); hydro.name = 'VAZ-2107 hydraulic handbrake';
-      box(hydro, black, 0, 0, 0, 0.11, 0.018, 0.27, 0.008);
-      for (const bx of [-0.04, 0.04]) for (const bz of [-0.11, 0.11]) barrel(hydro, silver, bx, 0.012, bz, 0.007, 0.012, 0);
-      box(hydro, steel, -0.028, 0.035, 0, 0.008, 0.07, 0.09, 0.003);
-      box(hydro, steel, 0.028, 0.035, 0, 0.008, 0.07, 0.09, 0.003);
-      barrel(hydro, steel, 0, 0.04, 0.095, 0.02, 0.13);
-      barrel(hydro, silver, 0, 0.04, 0.165, 0.011, 0.025);
-      barrel(hydro, mat(0xd8e6ee, 0.25, 0, { transparent: true, opacity: 0.55 }), 0.038, 0.10, 0.10, 0.018, 0.07, 0);
-      barrel(hydro, black, 0.038, 0.14, 0.10, 0.02, 0.014, 0);
-      line3(hydro, [[0, 0.04, 0.17], [0.035, 0.0, 0.24], [0.055, -0.07, 0.34], [0.06, -0.14, 0.46]], 0.006, rubber, 24, 8);
-      line3(hydro, [[0.038, 0.07, 0.10], [0.02, 0.045, 0.075], [0.008, 0.04, 0.05]], 0.004, rubber, 16, 8);
-      const hydroBolt = barrel(hydro, silver, 0, 0.045, 0, 0.009, 0.075, 0); hydroBolt.rotation.z = PI / 2;
-      const hydroPivot = group(hydro, 0, 0.045, 0);
-      barrel(hydroPivot, steel, 0, 0.135, 0, 0.0105, 0.27, 0);
-      barrel(hydroPivot, vazRed, 0, 0.155, 0, 0.018, 0.028, 0);
-      barrel(hydroPivot, black, 0, 0.215, 0, 0.0165, 0.13, 0);
-      piece(hydroPivot, new T.SphereGeometry(0.018, 24, 16), black, 0, 0.282, 0);
-      line3(hydroPivot, [[0, 0.02, 0.012], [0, -0.015, 0.045], [0, -0.03, 0.075]], 0.005, steel, 12, 8);
-      // Long bent 2107 gear lever with rubber boot.
+      vzPanel(hydro, black, 0, 0, 0, 0.115, 0.285, 0.018, 0.012, -PI / 2);
+      for (const bx of [-0.042, 0.042]) for (const bz of [-0.115, 0.115]) {
+        barrel(hydro, silver, bx, 0.012, bz, 0.009, 0.010, 0);
+        const bolt = barrel(hydro, steel, bx, 0.019, bz, 0.006, 0.008, 0); bolt.geometry = new T.CylinderGeometry(0.006, 0.006, 0.008, 6);
+      }
+      for (const side of [-1, 1]) {
+        const cheekShape = new T.Shape();
+        cheekShape.moveTo(-0.055, 0); cheekShape.lineTo(0.075, 0); cheekShape.lineTo(0.045, 0.075);
+        cheekShape.quadraticCurveTo(0, 0.095, -0.035, 0.070); cheekShape.closePath();
+        const hole = new T.Path(); hole.absarc(0, 0.045, 0.011, 0, PI * 2, true); cheekShape.holes.push(hole);
+        const cheekGeo = new T.ExtrudeGeometry(cheekShape, { depth: 0.007, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 2, curveSegments: 20 });
+        const cheek = piece(hydro, cheekGeo, steel, side * 0.030, 0.008, 0);
+        cheek.rotation.y = PI / 2;
+      }
+      barrel(hydro, steel, 0, 0.042, 0.098, 0.021, 0.135);
+      for (let i = 0; i < 5; i++) vzRing(hydro, trim, 0, 0.042, 0.055 + i * 0.022, 0.0225, 0.0025);
+      const fitting = barrel(hydro, silver, 0, 0.042, 0.172, 0.012, 0.028); fitting.geometry = new T.CylinderGeometry(0.012, 0.012, 0.028, 6);
+      const reservoir = barrel(hydro, new T.MeshPhysicalMaterial({ color: 0xd8e6ee, roughness: 0.22, transparent: true, opacity: 0.48, clearcoat: 0.6 }), 0.042, 0.105, 0.102, 0.019, 0.075, 0);
+      barrel(hydro, mat(0x8a5a18, 0.35, 0, { transparent: true, opacity: 0.75 }), 0.042, 0.092, 0.102, 0.016, 0.045, 0);
+      const reservoirCap = barrel(hydro, black, 0.042, 0.148, 0.102, 0.021, 0.016, 0);
+      for (let i = 0; i < 14; i++) { const a = i * PI / 7; box(hydro, rubber, 0.042 + Math.cos(a) * 0.021, 0.148, 0.102 + Math.sin(a) * 0.021, 0.003, 0.014, 0.003, 0.001, 0, a); }
+      vzTube(hydro, rubber, [[0, 0.042, 0.185], [0.038, 0.005, 0.25], [0.058, -0.075, 0.36], [0.062, -0.145, 0.48]], 0.0065, 40);
+      vzTube(hydro, rubber, [[0.042, 0.072, 0.102], [0.022, 0.050, 0.078], [0.009, 0.042, 0.052]], 0.0042, 28);
+      for (let i = 0; i < 9; i++) vzRing(hydro, steel, 0.012 + i * 0.0055, 0.030 - i * 0.011, 0.215 + i * 0.018, 0.0075, 0.0012, 0.9);
+      const springPts = [];
+      for (let i = 0; i <= 72; i++) { const f = i / 72, a = f * PI * 14; springPts.push([Math.cos(a) * 0.009, 0.018 + f * 0.045, 0.035 + f * 0.055 + Math.sin(a) * 0.009]); }
+      vzTube(hydro, silver, springPts, 0.0016, 96);
+      const hydroBolt = barrel(hydro, silver, 0, 0.053, 0, 0.009, 0.082, 0); hydroBolt.rotation.z = PI / 2;
+      for (const side of [-1, 1]) { const nut = barrel(hydro, steel, side * 0.045, 0.053, 0, 0.013, 0.010, 0); nut.rotation.z = PI / 2; nut.geometry = new T.CylinderGeometry(0.013, 0.013, 0.010, 6); }
+      const hydroPivot = group(hydro, 0, 0.053, 0);
+      const leverProfile = [[0.016, -0.035], [0.013, 0.02], [0.0105, 0.12], [0.0095, 0.20]].map(([r, y]) => new T.Vector2(r, y));
+      piece(hydroPivot, new T.LatheGeometry(leverProfile, 36), steel, 0, 0, 0);
+      barrel(hydroPivot, vazRed, 0, 0.155, 0, 0.0185, 0.030, 0);
+      const gripProfile = [[0.013, 0.165], [0.018, 0.185], [0.017, 0.245], [0.014, 0.282], [0.004, 0.292]].map(([r, y]) => new T.Vector2(r, y));
+      piece(hydroPivot, new T.LatheGeometry(gripProfile, 40), black, 0, 0, 0);
+      for (let i = 0; i < 6; i++) { const ring = vzRing(hydroPivot, rubber, 0, 0.195 + i * 0.014, 0, 0.0175, 0.0018); ring.rotation.x = PI / 2; }
+      vzTube(hydroPivot, steel, [[0, 0.018, 0.010], [0, -0.012, 0.042], [0, -0.026, 0.072]], 0.005, 24);
+      vzDisc(hydroPivot, silver, 0, -0.026, 0.072, 0.008, 0.018, 24).rotation.z = PI / 2;
+      // Long bent 2107 gear lever with a folded rubber gaiter and patterned knob.
       const bmwShiftParts = [...shift.children];
       const vazShift = group(shift); vazShift.name = 'VAZ-2107 gear lever';
-      piece(vazShift, new T.CylinderGeometry(0.021, 0.052, 0.095, 28), rubber, 0, -0.058, 0);
-      line3(vazShift, [[0, -0.05, 0], [0.004, 0.03, 0.01], [0.01, 0.10, 0.026]], 0.0075, steel, 16, 10);
-      piece(vazShift, new T.SphereGeometry(0.027, 28, 20), black, 0.011, 0.115, 0.028).scale.set(1, 1.18, 1);
+      const gaiterProfile = [];
+      for (let i = 0; i <= 10; i++) { const f = i / 10; gaiterProfile.push(new T.Vector2(0.056 - f * 0.034 + Math.sin(f * PI * 5) * 0.004, -0.095 + f * 0.095)); }
+      piece(vazShift, new T.LatheGeometry(gaiterProfile, 44), rubber, 0, 0, 0);
+      vzRing(vazShift, silver, 0, -0.092, 0, 0.057, 0.004).rotation.x = PI / 2;
+      vzTube(vazShift, steel, [[0, -0.055, 0], [0.003, 0.025, 0.009], [0.010, 0.098, 0.026]], 0.0075, 28);
+      const knobProfile = [[0.012, 0.095], [0.026, 0.108], [0.029, 0.132], [0.022, 0.152], [0.006, 0.158]].map(([r, y]) => new T.Vector2(r, y));
+      piece(vazShift, new T.LatheGeometry(knobProfile, 44), black, 0.010, 0, 0.026);
+      const shiftTex = canvasTexture(256, 256, (g) => {
+        g.fillStyle = '#101010'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#dddddc'; g.strokeStyle = '#dddddc';
+        g.font = '34px Arial'; g.lineWidth = 6; g.fillText('1    3    5', 48, 76); g.fillText('2    4    R', 48, 211);
+        g.fillRect(56, 126, 144, 6); for (let i = 0; i < 3; i++) g.fillRect(56 + 68 * i, 86, 6, 84);
+      });
+      const shiftCap = piece(vazShift, new T.CircleGeometry(0.019, 40), new T.MeshStandardMaterial({ map: shiftTex, roughness: 0.35 }), 0.010, 0.154, 0.030);
+      shiftCap.rotation.x = -1.15;
+
       function applyCarMode() {
         const vaz = selectedCar === 'vaz2107';
         rim.visible = !vaz; momoWheel.visible = vaz;
