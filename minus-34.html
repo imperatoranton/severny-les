@@ -45,6 +45,7 @@ svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-wi
 #actions #full{width:37px;padding:0}
 #actions #motor{width:36px;padding:0}
 #motor[aria-pressed=true]{color:var(--accent)}
+#carToggle,#dayToggle{font-weight:600;white-space:nowrap}body.dayMode #actions button{background:#f4f7facc;color:#17202a;border-color:#17202a33}body.dayMode #authorProfile{color:#17202a;background:#f4f7fa99;border-radius:9px}body.dayMode #hud,body.dayMode #hud *{color:#17202a!important;text-shadow:0 1px 6px #ffffffcc}body.dayMode #line{background:#17202a33}@media(max-width:720px){#actions{gap:5px}#carToggle,#dayToggle{padding:0 8px;font-size:12px}}
 
 @media(max-width:355px){body.drive #distance{width:137px}body.drive #meters span{display:none}#actions{gap:4px}}
 .btnLabel{font-weight:550}
@@ -2242,7 +2243,7 @@ const phoneText={
 <a hidden class="primary" id="movieDownload" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать MP4</a>
 <button id="movieAgain" class="primary" hidden>Повторить экспорт</button><button id="movieClose">Закрыть</button></div>
 </dialog>
-<div id="actions"><button id="movie" aria-keyshortcuts="V" title="Записать заезд · V"><i aria-hidden="true"></i><span id="movieText" class="btnLabel">Записать заезд</span><kbd class="btnLabel">V</kbd></button><button id="motor" title="Звук · M" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M11 4 5.8 9H2.5v6h3.3l5.2 5Z"/><path id="motorWave" d="M15 8.5a5 5 0 0 1 0 7M18 5a9.5 9.5 0 0 1 0 14"/><path id="motorMute" d="m15 9 6 6m0-6-6 6"/></svg></button>
+<div id="actions"><button id="carToggle" aria-pressed="false" title="Сменить машину · C">BMW E34</button><button id="dayToggle" aria-pressed="false" title="День / ночь · N">☾ Ночь</button><button id="movie" aria-keyshortcuts="V" title="Записать заезд · V"><i aria-hidden="true"></i><span id="movieText" class="btnLabel">Записать заезд</span><kbd class="btnLabel">V</kbd></button><button id="motor" title="Звук · M" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M11 4 5.8 9H2.5v6h3.3l5.2 5Z"/><path id="motorWave" d="M15 8.5a5 5 0 0 1 0 7M18 5a9.5 9.5 0 0 1 0 14"/><path id="motorMute" d="m15 9 6 6m0-6-6 6"/></svg></button>
 <a id="authorProfile" href="https://www.instagram.com/mamon.xx" target="_blank" rel="noopener noreferrer" dir="ltr" aria-label="Instagram · mamon.xx" title="Instagram · mamon.xx"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5.4"/><circle cx="12" cy="12" r="4.45"/><circle cx="17.63" cy="6.45" r="1.16" fill="currentColor" stroke="none"/></svg><span>mamon.xx</span></a>
 <button id="options" aria-label="Пауза и настройки" title="Пауза и настройки · Esc"><svg viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h14"/></svg><span class="btnLabel">Управление</span></button>
 <button id="full" aria-label="Во весь экран" title="Во весь экран · L"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
@@ -51668,7 +51669,7 @@ ${STREET_LAMP_GLSL}
 uniform vec3 car,aim,beamUp;
 ${LOW_BEAM}
 uniform vec4 lamps[6];
-uniform float skyGlow,clearing;
+uniform float skyGlow,clearing,dayMode,carMode;
 vec3 winterLightingParts(vec3 p,vec3 n,float beamThrough,float air,out float directBeam) {
  vec3 d=p-car;
 
@@ -51694,6 +51695,10 @@ vec3 winterLightingParts(vec3 p,vec3 n,float beamThrough,float air,out float dir
    light+=k*lampSurfaceColor(L.w);
  }
  ${lastLantern ? "if(wordCenter.w>0.)light+=lightFromWords(p,n,air);" : ""}
+ light *= mix(1., .22, dayMode);
+ vec3 nn = normalize(n);
+ float sun = max(dot(nn, normalize(vec3(-.42, .78, -.34))), 0.);
+ light += dayMode * (vec3(.42, .52, .64) * (.5 + .5 * max(nn.y, 0.)) + vec3(.95, .82, .58) * pow(sun, 1.6) * .9);
  return light;
 }
 vec3 winterIncident(vec3 p,vec3 n,float beamThrough,float air) {
@@ -51709,7 +51714,7 @@ uniform bool unshadowedMist;
 uniform vec4 cachedRay[6];
 ${lampPathGLSL}
 float transmittance(float meters){
-  return exp(-meters*(.014+.005*skyGlow+.000053*meters))*
+  return exp(-meters*(.014+.005*skyGlow+.000053*meters)*(1.-.62*dayMode))*
      (1.-smoothstep(.765*fogLimit,fogLimit,meters));
 }
 vec3 fogAtLamp(int i,vec3 r,float endT){
@@ -51800,10 +51805,14 @@ vec3 winterFog(vec3 c,vec3 p) {
  // lamp integral intact, including partial occlusion on nearby boughs.
  float through=transmittance(len);
  float low=1.-smoothstep(-.035,.225,r.y);
- vec3 air=vec3(.00020,.00029,.00044)+clearing*low*vec3(.00155,.00185,.00215);
- return c*through+haze+air*(1.-through);
+ vec3 air=mix(vec3(.00020,.00029,.00044)+clearing*low*vec3(.00155,.00185,.00215),vec3(.58,.70,.84)+clearing*low*vec3(.05,.04,.02),dayMode);
+ return c*through+haze*mix(1.,.16,dayMode)+air*(1.-through);
 }`;
-    const lightUniforms = { beamMap: { value: reflectorMap() }, clearing: { value: 0 }, airTime: { value: 0 }, fogLimit: { value: 109 }, car: { value: V() }, aim: { value: V() }, beamUp: { value: V(0, 1, 0) }, lamps: { value: Array.from({ length: 6 }, () => new T.Vector4()) }, skyGlow: { value: 1 } };
+    const choiceParams = new URLSearchParams(location.search);
+    const storedChoice = (key, fallback) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
+    let selectedCar = (choiceParams.get("car") || storedChoice("sever.car", "bmw")) === "vaz2107" ? "vaz2107" : "bmw";
+    let dayModeEnabled = (choiceParams.get("time") || storedChoice("sever.dayNight", "night")) === "day";
+    const lightUniforms = { beamMap: { value: reflectorMap() }, clearing: { value: 0 }, airTime: { value: 0 }, fogLimit: { value: 109 }, car: { value: V() }, aim: { value: V() }, beamUp: { value: V(0, 1, 0) }, lamps: { value: Array.from({ length: 6 }, () => new T.Vector4()) }, skyGlow: { value: 1 }, dayMode: { value: dayModeEnabled ? 1 : 0 }, carMode: { value: selectedCar === "vaz2107" ? 1 : 0 } };
     if (lastLantern) {
       lightUniforms.lanternArc = lanternArc;
       lightUniforms.wordCenter = { value: new T.Vector4(0, 0, 0, 0) };
@@ -51883,7 +51892,7 @@ vec3 winterFog(vec3 c,vec3 p) {
     void main(){
       float dist=length(centreRay);
       if(dist<=29.){
-        gl_FragColor=vec4(radiance*transmittance(length(centreRay+localPoint)),1.);
+        gl_FragColor=vec4(radiance*mix(1.,.25,dayMode)*transmittance(length(centreRay+localPoint)),1.);
         return;
       }
       float pathLength=lampDistance(dist);
@@ -56720,6 +56729,87 @@ vec4 wipeMarks(vec2 p){
       for (let z of [-0.181, -0.185, -0.292, -0.303]) barrel(parkLever, trim, 0, 0, z, 0.019, 2e-3);
       barrel(parkLever, rubber, 0, 0, -0.309, 0.016, 9e-3);
       const parkButton = barrel(parkLever, steel, 0, 0, -0.319, 82e-4, 0.018);
+      // VAZ-2107 alternative cabin: angular dash, MOMO wheel and a vertical hydraulic handbrake.
+      const vazPlastic = mat(0x17181a, 0.78), vazBrown = mat(0x4a2f22, 0.72), vazWood = mat(0x6e4526, 0.5), vazRed = mat(0xb3202c, 0.42, 0.25), vazYellow = mat(0xffd21f, 0.5);
+      const labelTexture = (text, background, foreground) => {
+        const canvas2 = document.createElement("canvas");
+        canvas2.width = 512;
+        canvas2.height = 128;
+        const ctx = canvas2.getContext("2d");
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, 512, 128);
+        ctx.fillStyle = foreground;
+        ctx.font = "bold 64px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, 256, 68);
+        const texture = new T.CanvasTexture(canvas2);
+        texture.colorSpace = T.SRGBColorSpace;
+        return texture;
+      };
+      const vazDash = group(c);
+      vazDash.name = "VAZ-2107 dashboard";
+      box(vazDash, vazPlastic, -0.362, 0.79, -0.705, 0.184, 0.36, 0.07, 0.018, -0.06);
+      box(vazDash, vazPlastic, 0.638, 0.79, -0.705, 0.936, 0.36, 0.07, 0.018, -0.06);
+      box(vazDash, vazPlastic, driverAxisX, 0.705, -0.705, 0.44, 0.19, 0.07, 0.018, -0.06);
+      box(vazDash, vazPlastic, 0.326, 0.955, -0.72, 1.56, 0.065, 0.24, 0.02, -0.1);
+      box(vazDash, vazWood, 0.326, 0.725, -0.662, 1.5, 0.055, 0.018, 0.006, -0.06);
+      box(vazDash, black, driverAxisX, 0.955, -0.665, 0.48, 0.07, 0.17, 0.02, -0.16);
+      box(vazDash, vazPlastic, driverAxisX, 0.985, -0.65, 0.44, 0.035, 0.025, 0.008, -0.1);
+      box(vazDash, vazPlastic, driverAxisX, 0.805, -0.65, 0.44, 0.035, 0.025, 0.008, -0.1);
+      box(vazDash, vazPlastic, driverAxisX - 0.215, 0.895, -0.65, 0.035, 0.19, 0.025, 0.008, -0.1);
+      box(vazDash, vazPlastic, driverAxisX + 0.215, 0.895, -0.65, 0.035, 0.19, 0.025, 0.008, -0.1);
+      for (const x of [0.52, 0.76, 1.0]) {
+        box(vazDash, black, x, 0.885, -0.66, 0.17, 0.075, 0.025, 0.008, -0.06);
+        for (let i = -1; i <= 1; i++) box(vazDash, trim, x, 0.885 + i * 0.02, -0.645, 0.145, 0.006, 0.008, 0.002, -0.06);
+      }
+      box(vazDash, vazBrown, 0.84, 0.63, -0.66, 0.58, 0.2, 0.025, 0.012, -0.04);
+      box(vazDash, silver, 0.84, 0.705, -0.64, 0.16, 0.014, 0.014, 0.005);
+      box(vazDash, vazPlastic, 0.34, 0.68, -0.655, 0.3, 0.32, 0.035, 0.012, -0.05);
+      box(vazDash, black, 0.34, 0.755, -0.632, 0.22, 0.07, 0.018, 0.006);
+      for (let i = 0; i < 3; i++) box(vazDash, i === 1 ? vazRed : trim, 0.27 + i * 0.07, 0.675, -0.632, 0.045, 0.012, 0.014, 0.004);
+      const vazBadge = piece(vazDash, new T.PlaneGeometry(0.24, 0.05), new T.MeshBasicMaterial({ map: labelTexture("LADA 2107", "#2a1a10", "#f3d9ae"), transparent: true }), 0.95, 0.725, -0.648);
+      vazBadge.rotation.x = -0.06;
+      box(vazDash, vazPlastic, driverAxisX, 0.81, -0.59, 0.19, 0.15, 0.2, 0.025, -0.2);
+      const momoWheel = group(hub, 0, 0, 0.014);
+      momoWheel.name = "VAZ-2107 MOMO steering wheel";
+      const momoRim = piece(momoWheel, new T.TorusGeometry(0.175, 0.0165, 20, 96), mat(0x111114, 0.92));
+      momoRim.name = "MOMO suede rim";
+      box(momoWheel, steel, -0.088, 0, -0.012, 0.176, 0.03, 0.012, 0.005);
+      box(momoWheel, steel, 0.088, 0, -0.012, 0.176, 0.03, 0.012, 0.005);
+      box(momoWheel, steel, 0, -0.088, -0.012, 0.03, 0.176, 0.012, 0.005);
+      barrel(momoWheel, black, 0, 0, 0.004, 0.047, 0.04);
+      box(momoWheel, vazYellow, 0, 0.175, 0.012, 0.02, 0.038, 0.012, 0.004);
+      piece(momoWheel, new T.PlaneGeometry(0.082, 0.021), new T.MeshBasicMaterial({ map: labelTexture("MOMO", "#111114", "#ffffff"), transparent: true }), 0, 0, 0.027);
+      const hydro = group(c, 0.205, 0.48, -0.34);
+      hydro.name = "VAZ-2107 hydraulic handbrake";
+      box(hydro, black, 0, 0.005, 0, 0.09, 0.025, 0.2, 0.008);
+      barrel(hydro, steel, 0, 0.035, 0.075, 0.026, 0.13);
+      line3(hydro, [[0, 0.03, 0.12], [0.03, -0.02, 0.2], [0.06, -0.06, 0.3]], 0.006, rubber);
+      const hydroBolt = barrel(hydro, silver, 0, 0.035, 0, 0.016, 0.075, 0);
+      hydroBolt.rotation.z = PI / 2;
+      const hydroPivot = group(hydro, 0, 0.035, 0);
+      barrel(hydroPivot, steel, 0, 0.2, 0, 0.011, 0.4, 0);
+      barrel(hydroPivot, vazRed, 0, 0.245, 0, 0.019, 0.025, 0);
+      barrel(hydroPivot, black, 0, 0.34, 0, 0.017, 0.16, 0);
+      const bmwShiftParts = [...shift.children];
+      const vazShift = group(shift);
+      vazShift.name = "VAZ-2107 gear lever";
+      barrel(vazShift, steel, 0, -0.055, 0, 0.008, 0.17, 0.12);
+      piece(vazShift, new T.CylinderGeometry(0.02, 0.05, 0.09, 28), rubber, 0, -0.075, 0);
+      piece(vazShift, new T.SphereGeometry(0.026, 28, 20), black, 0, 0.025, 0).scale.set(1, 1.15, 1);
+      function applyCarMode() {
+        const vaz = selectedCar === "vaz2107";
+        rim.visible = !vaz;
+        momoWheel.visible = vaz;
+        parkMount.visible = !vaz;
+        parkLever.visible = !vaz;
+        hydro.visible = vaz;
+        vazDash.visible = vaz;
+        for (const part of bmwShiftParts) part.visible = !vaz;
+        vazShift.visible = vaz;
+      }
+      for (const root of [rim, momoWheel, parkMount, shift, vazDash, hydro]) root.traverse((o) => { o.userData.carSpecific = true; });
       const parkTarget = V();
       for (let k of [-1, 1]) {
         const xs = k < 0 ? -0.491 : 1.142;
@@ -56951,6 +57041,8 @@ vec4 wipeMarks(vec2 p){
         return a;
       };
       const lampsInside = [makeSun(1024), makeSun(1024)];
+      const dayLight = new T.HemisphereLight(0xdceeff, 0x77694f, dayModeEnabled ? 3 : 0);
+      room.add(dayLight);
       if (!endless) lampsInside.push(makeSun(768));
       const weakMaps = lampsInside.map(() => ({ valid: false, source: new T.Vector4(), key: new T.Vector4(), position: V() }));
       function refreshWeak(i, L, lp, key, state, phase) {
@@ -56999,16 +57091,19 @@ vec4 wipeMarks(vec2 p){
         shift.rotation.set(Math.atan2(dz, 0.15), 0, -Math.atan2(dx, 0.15));
         const raised = state.hbLift;
         parkLever.rotation.x = 0.229 + 0.623 * raised;
+        hydroPivot.rotation.x = 0.05 + 0.42 * raised;
         parkButton.position.z = -0.319 + 6e-3 * state.hbReach;
-        parkTarget.set(0, 1e-3, -0.251).applyQuaternion(parkLever.quaternion).add(parkMount.position);
-        rim.rotation.z = rimFromGrip(angle);
-        moveHands(progress, angle, hub, shift.position, state, parkTarget, parkLever.rotation.x);
+        if (selectedCar === "vaz2107") parkTarget.set(0, 0.36, 0).applyQuaternion(hydroPivot.quaternion).add(hydroPivot.position).add(hydro.position);
+        else parkTarget.set(0, 1e-3, -0.251).applyQuaternion(parkLever.quaternion).add(parkMount.position);
+        rim.rotation.z = momoWheel.rotation.z = rimFromGrip(angle);
+        moveHands(progress, angle, hub, shift.position, state, parkTarget, selectedCar === "vaz2107" ? 1.25 - 0.35 * raised : parkLever.rotation.x);
       }
       const setDepthBatches = phoneLayout ? null : buildCabinDepthBatches(c, lampsInside);
       function updateCar2(state, rear) {
         if (setDepthBatches) setDepthBatches(rear !== "full");
         const { t, s, x, sorted, body } = state;
         poseDriver(state);
+        dayLight.intensity = dayModeEnabled ? 3 : 0;
         swing();
         instrumentUpdate(t, state.speed * 3.6, state.rpm);
         const phase = bladePhase(t);
@@ -57036,6 +57131,7 @@ vec4 wipeMarks(vec2 p){
           L.position.copy(local.normalize().multiplyScalar(5)).add(L.target.position);
           L.color.copy(lp.w >= 3 ? lanternColors[lp.w - 3] : lp.w === 2 ? roseLampColor : lp.w ? warm : cold);
           L.intensity = 312 / (d * d + 6) * (1 - T.MathUtils.smoothstep(d, 23, 37));
+          if (dayModeEnabled) L.intensity *= 0.32;
           if (detail.mobileDrive) L.intensity *= 1 - T.MathUtils.smoothstep(d, 28, 32);
           L.shadow.autoUpdate = L.intensity > 0 || !L.shadow.map;
           if (throttle) {
@@ -57080,7 +57176,9 @@ vec4 wipeMarks(vec2 p){
           pivot.scale.setScalar(percent * 0.01);
         }
       };
-      updateCar2.movingParts = [rim, ...moveHands.parts, parkLever, shift];
+      applyCarMode();
+      updateCar2.applyCarMode = applyCarMode;
+      updateCar2.movingParts = [rim, momoWheel, ...moveHands.parts, parkLever, hydroPivot, shift];
       updateCar2.step = swing.step;
       updateCar2.reset = () => {
         for (const entry of weakMaps) entry.valid = false;
@@ -57093,7 +57191,7 @@ vec4 wipeMarks(vec2 p){
       const layer = 28, limit = 48, sources = [], bucket = /* @__PURE__ */ new Map();
       root.updateWorldMatrix(true, true);
       root.traverseVisible((o) => {
-        if (!o.isMesh || !o.castShadow || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || o.morphTargetInfluences || o.customDepthMaterial || o.layers.mask !== 1) return;
+        if (!o.isMesh || o.userData.carSpecific || !o.castShadow || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || o.morphTargetInfluences || o.customDepthMaterial || o.layers.mask !== 1) return;
         const g = o.geometry, m = o.material, p = g.attributes.position;
         if (!m || Array.isArray(m) || !m.visible || m.wireframe || m.alphaTest || m.alphaToCoverage || m.displacementMap || m.transparent || m.clippingPlanes || m.shadowSide != null || !p || !(p.array instanceof Float32Array) || p.itemSize !== 3 || p.normalized || p.isInterleavedBufferAttribute || p.usage !== T.StaticDrawUsage || p.count > 4096 || g.drawRange.start || isFinite(g.drawRange.count) || o.matrixWorld.determinant() <= 0) return;
         if (!bucket.has(m.side)) bucket.set(m.side, []);
@@ -57439,6 +57537,7 @@ vec3 cameraScatter(vec2 uv,vec2 grain,float streak,float grit${phoneLayout ? "" 
    varying vec3 pos,N,V;
    varying vec2 panel;
    uniform vec4 lamps[6];
+    uniform float dayMode,carMode;
    void main(){
      vec3 n=normalize(N),v=normalize(V);
      float nv=max(.0005,dot(n,v));
@@ -57446,7 +57545,7 @@ vec3 cameraScatter(vec2 uv,vec2 grain,float streak,float grit${phoneLayout ? "" 
      float fold=.699+.054*(panel.y+1.66);
      float seam=1.-smoothstep(.0012,.004+fwidth(d)*.48,abs(d-fold));
      // Damp dark graphite, a softened clear coat over a diffuse base.
-     vec3 pigment=vec3(.042,.046,.050)*(1.-.86*seam);
+     vec3 pigment=mix(vec3(.042,.046,.050),vec3(.16,.018,.022),carMode)*(1.-.86*seam);
      float a=.088+.078*seam;
      float a2=a*a;
      vec3 radiance=vec3(0.);
@@ -57471,7 +57570,8 @@ vec3 cameraScatter(vec2 uv,vec2 grain,float streak,float grit${phoneLayout ? "" 
        E*=nl*beam*(1.-smoothstep(230.,1250.,r))*lampShadow(i,pos,n);
        radiance+=E*(pigment*(1.-f)+spec*(1.-.8*seam));
      }
-     gl_FragColor=vec4(radiance,1.);
+     radiance+=dayMode*(pigment*vec3(.8,.9,1.)+vec3(.06,.05,.04)*pow(max(dot(n,normalize(vec3(-.42,.78,-.34))),0.),1.6));
+      gl_FragColor=vec4(radiance,1.);
    }`
       });
       const profile = [
@@ -57653,7 +57753,7 @@ vec4 driverPixel(vec2 uv) {
         if (!uniforms.driverExposure.value) return;
         for (const p of parts) {
           p.transform.multiplyMatrices(p.before, inverse.copy(p.root.matrixWorld).invert());
-          for (const [ob, proxy] of p.pairs) proxy.matrix.copy(ob.matrixWorld);
+          for (const [ob, proxy] of p.pairs) { proxy.visible = p.root.visible && ob.visible; proxy.matrix.copy(ob.matrixWorld); }
         }
         renderer2.setRenderTarget(flow);
         renderer2.render(scene, cam2);
@@ -58879,6 +58979,39 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
     const w = initialScreen?.width ?? phonePixels(desktopPercent), h = initialScreen?.height ?? w * 9 / 16;
     renderer.setSize(w, h, false);
     const updateShadows = setupWorldShadows(T, renderer, world, lightUniforms), updateCar = buildInterior();
+    function syncChoiceButtons() {
+      const carButton = document.getElementById("carToggle"), dayButton = document.getElementById("dayToggle");
+      if (carButton) {
+        carButton.textContent = selectedCar === "vaz2107" ? "ВАЗ-2107" : "BMW E34";
+        carButton.setAttribute("aria-pressed", String(selectedCar === "vaz2107"));
+      }
+      if (dayButton) {
+        dayButton.textContent = dayModeEnabled ? "☀ День" : "☾ Ночь";
+        dayButton.setAttribute("aria-pressed", String(dayModeEnabled));
+      }
+      if (!endless) {
+        const caption = document.getElementById("mapCaption");
+        if (caption) caption.textContent = selectedCar === "vaz2107" ? "ВАЗ-2107 · MOMO · гидроручник" : "BMW E34 · Задний привод";
+      }
+      const stage = document.getElementById("stage");
+      if (stage) stage.setAttribute("aria-label", selectedCar === "vaz2107" ? "Зимняя трасса, вид из салона ВАЗ-2107" : "Зимняя трасса, вид из салона BMW");
+      document.body.classList.toggle("dayMode", dayModeEnabled);
+    }
+    function setSelectedCar(car) {
+      selectedCar = car === "vaz2107" ? "vaz2107" : "bmw";
+      try { localStorage.setItem("sever.car", selectedCar); } catch {}
+      lightUniforms.carMode.value = selectedCar === "vaz2107" ? 1 : 0;
+      updateCar.applyCarMode();
+      syncChoiceButtons();
+    }
+    function setDayMode(enabled) {
+      dayModeEnabled = !!enabled;
+      try { localStorage.setItem("sever.dayNight", dayModeEnabled ? "day" : "night"); } catch {}
+      lightUniforms.dayMode.value = dayModeEnabled ? 1 : 0;
+      syncChoiceButtons();
+    }
+    syncChoiceButtons();
+
     const landscape = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthTexture: new T.DepthTexture(w, h) }), cockpit = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: offline ? 4 : 0, resolveDepthBuffer: !handheld });
     const fx = new T.Scene(), eyeQuad = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
     const lensInputs = ["barrel", "fringe", "edgeBlur"].map((name) => document.getElementById(name));
@@ -59077,9 +59210,11 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       for (let i = 0; i < 6; i++) lightUniforms.lamps.value[i].copy(sortedLights[i]);
       st.sorted = sortedLights;
       const sky = 0.45 + 0.21 * cos(0.031 * s - 0.46) + 0.12 * sin(0.069 * s);
-      lightUniforms.skyGlow.value = sky;
+      lightUniforms.skyGlow.value = dayModeEnabled ? 0.25 : sky;
+      lightUniforms.dayMode.value = dayModeEnabled ? 1 : 0;
+      lightUniforms.carMode.value = selectedCar === "vaz2107" ? 1 : 0;
       lightUniforms.clearing.value = smoothEdge(1, 23, (gladeWidth(s, -1) + gladeWidth(s, 1)) * 0.5);
-      world.background = skyBase.setRGB(0.035 + 0.104 * sky, 0.044 + 0.106 * sky, 0.061 + 0.109 * sky);
+      world.background = dayModeEnabled ? skyBase.setRGB(0.58, 0.7, 0.84) : skyBase.setRGB(0.035 + 0.104 * sky, 0.044 + 0.106 * sky, 0.061 + 0.109 * sky);
       updRoad.ensure?.(s);
       updForest(t, s);
     }
@@ -63245,6 +63380,9 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       for (const id of ["again", "crashStart"]) click(id, restartGrid);
       click("assist", toggleAssist);
       click("hidehud", selectHUD);
+      syncChoiceButtons();
+      click("carToggle", () => { setSelectedCar(selectedCar === "vaz2107" ? "bmw" : "vaz2107"); dirty = true; });
+      click("dayToggle", () => { setDayMode(!dayModeEnabled); dirty = true; });
       click("wipe", driverWipe);
       click("chooseRally", () => startRoute(true));
       click("chooseSprint", () => startRoute(false));
@@ -63417,6 +63555,12 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         if (key === "KeyM") {
           audioDrive.toggle();
+          return;
+        }
+        if ((key === "KeyC" || key === "KeyN") && !e.target.isContentEditable && !e.target.matches?.("input,textarea,select")) {
+          if (key === "KeyC") setSelectedCar(selectedCar === "vaz2107" ? "bmw" : "vaz2107");
+          else setDayMode(!dayModeEnabled);
+          dirty = true;
           return;
         }
         if (mode === "run" && drivingCodes.includes(key)) audioDrive.wake();
