@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v106 · Pioneer</title>
+<title>−34° · Ралли и спринт · v107 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -1248,6 +1248,92 @@ html body.north.home:not(.driverPage) #intro h1[dir]{
 .north #shiftHelp{font:400 13px/1.5 var(--ui);margin:0;color:#bec8d5;white-space:pre-wrap}
 .north #shiftHelp.warn{color:#ffbc92}
 @media (max-width:460px){.north #shiftKeys .shiftPair{grid-template-columns:1fr}}
+
+.north #wheelChoices{padding:1px 0 15px;border-bottom:1px solid var(--line);margin-block:0 12px}
+.north #swHeading{display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:6px;margin:0 0 9px}
+.north #swActive{color:#93e5c4;font-size:12px}
+.north #wheelChoices .swPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.north #wheelChoices button{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);align-content:center;align-items:center;justify-items:start;gap:5px 9px;padding:13px 12px;min-height:77px;height:auto;width:100%;border:1px solid #dfeeff32;border-radius:10px;background:linear-gradient(130deg,#d9e7ff0e,#d9e7ff06);box-shadow:none;text-shadow:none;color:#f4f6fb;letter-spacing:0;text-transform:none;text-align:start;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.north #wheelChoices button:hover,.north #wheelChoices button:focus-visible{background:#ffffff10;border-color:#fff7}
+.north #wheelChoices button[aria-pressed=true]{background:#83dfbd0d;border-color:#83dfbd8c}
+.north #wheelChoices button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;color:#a6e4cf}
+.north #wheelChoices #swSim svg{color:#ffac91}
+.north #wheelChoices strong{font:550 16px/1.2 var(--ui)}
+.north #wheelChoices small{grid-column:1/-1;color:#c0c9d5;font:400 13px/1.35 var(--ui)}
+@media(max-width:440px){.north #wheelChoices .swPair{grid-template-columns:1fr}}
+
+#swPanel{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:26px 30px 28px;color:#f6f6f4;border:1px solid #ffffff25;background:linear-gradient(130deg,#171e26f7,#0b0f14fc);box-shadow:0 24px 96px #000b;border-radius:20px;width:min(542px,94vw);max-width:94vw;max-height:94dvh;text-align:left;overflow:auto;letter-spacing:normal;text-shadow:none;font:400 15px/1.4 var(--ui,system-ui)}
+#swPanel::backdrop{background:#02060a9e;backdrop-filter:blur(7px)}
+#swPanel *{box-sizing:border-box}
+#swPanel button{position:static;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;color:inherit;letter-spacing:0;border:none;padding:0;box-shadow:none;font:500 15px/1.2 var(--ui,system-ui);min-width:0}
+#swPanel button:focus-visible{outline:2px solid #91e2d4;outline-offset:3px}
+#swPanel .swTop,#swPanel .swLabel,#swPanel .swButtons{display:flex;align-items:center;gap:14px}
+#swPanel .swTop b{font-size:20px;letter-spacing:-.9px;font-weight:600}
+#swPanel .swTop span{padding-left:14px;border-left:1px solid #ffffff35;font-size:14px;color:#bdc8ce}
+#swPanel #swClose{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#ffffff0b}
+#swPanel #swClose svg{width:20px;fill:none;stroke:#e7edf3;stroke-width:1.6}
+#swPanel h2{color:#fafafa;font:550 32px/1.15 var(--ui,system-ui);margin:18px 0 7px;letter-spacing:-1px;text-align:left}
+#swDevice{display:flex;gap:9px;align-items:center;color:#bfc7d0;font-size:14px}
+#swDevice:before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:#ff8269}
+#swDevice.ok:before{background:#86e3c9}
+#swPanel .swMeters{display:grid;grid-template-columns:1.48fr 1fr 1fr;gap:10px;margin:24px 0 22px}
+#swPanel .swMeter{background:#ffffff06;border:1px solid #ffffff1a;border-radius:13px;display:flex;align-items:center;flex-direction:column;justify-content:space-between;padding:12px;gap:9px}
+#swPanel .swMeter.now{background:#91e2d40a;border-color:#91e2d4ae}
+#swPanel .swLabel{font-size:14px;width:100%;justify-content:space-between;gap:4px;color:#bdc8d1}
+#swPanel .swLabel b{font-variant-numeric:tabular-nums;font-weight:500;color:#fff}
+#swWheel{width:100%;height:104px}
+#swSpin{transform-origin:74px 53px}
+#swPanel .swTrack{height:94px;width:25px;border:1px solid #ffffff12;background:#ffffff0c;overflow:hidden;border-radius:6px;margin-bottom:5px}
+#swPanel .swTrack i{display:block;width:100%;height:100%;background:#89dec9;transform-origin:center bottom;transform:scaleY(0)}
+#swPanel #swBar1{background:#ff866f}
+#swStep{font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#92dfc9;margin-bottom:4px}
+#swHint{display:block;font-weight:510;font-size:20px;line-height:1.3}
+#swPanel .swNote{color:#acb6c0;font:400 14px/1.5 var(--ui,system-ui);margin:10px 0 22px}
+#swPanel .swNote b{color:#e2e8ee;font-weight:540}
+#swPanel .swButtons{justify-content:space-between;gap:10px;border-top:1px solid #ffffff1a;padding-top:19px}
+#swPanel .swButtons button{padding:14px 15px;border-radius:10px;color:#c9d0d6}
+#swPanel .swButtons button:hover,#swPanel #swClose:hover{background:#ffffff13;color:white}
+#swPanel #swGo{background:#a4ecda;color:#0b241e;min-width:44%;font-weight:600}
+#swPanel #swGo:hover{background:#b3f9e7}
+#swPanel #swGo:disabled{background:#263738;color:#91aaa4;cursor:default}
+#swPause svg{fill:none;stroke:currentColor;stroke-width:1.7}
+@media(max-height:610px),(max-width:520px){
+ #swPanel{padding:15px 20px}
+ #swPanel h2{margin:5px 0;font-size:26px}
+ #swPanel .swMeters{margin:12px 0;gap:6px}
+ #swPanel .swMeter{padding:8px;gap:4px}
+ #swPanel .swLabel{font-size:12px}
+ #swPanel .swNote{margin:6px 0 12px;font-size:13px}
+ #swPanel .swButtons{padding-top:12px}
+ #swPanel .swButtons button{font-size:14px;padding:12px}
+ #swWheel{height:70px}
+ #swPanel .swTrack{height:62px}
+ #swHint{font-size:17px}
+}
+#swPanel [hidden],#swPanel button[hidden],.north #padOptions [hidden]{display:none!important}
+#swPanel #swClose{margin-inline-start:auto;margin-inline-end:0}
+#swPanel #swTitle{text-align:start}
+#swPanel #swLink{display:inline-flex;justify-content:center;align-items:center;font:550 15px/1.35 var(--ui);background:#a4ecda;color:#0b241e;text-decoration:none;padding:14px 18px;border-radius:10px}
+#swPanel .swCaution{color:#ffbd96}
+#swPanel #swAdvanced p{font-size:16px;line-height:1.55;margin-bottom:20px}
+#swPanel .swAssign{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:9px 0 16px}
+#swPanel .swAssign button{border:1px solid #fff3;background:#ffffff06;padding:11px 8px;display:grid;gap:6px;min-width:0;white-space:normal;border-radius:9px}
+#swPanel .swAssign button[aria-pressed=true]{border-color:#a4ecda;background:#a4ecda12}
+#swPanel .swAssign b{font:500 14px/1.3 var(--ui);color:#a4ecda}
+#swPanel .swAssign small{font:400 13px/1.3 var(--ui);color:#bdc8d1}
+#swPanel #swAuto{border:1px solid #ffffff25;border-radius:20px;padding:5px 12px;font:500 13px/1.25 var(--ui);min-height:28px}
+#swPanel #swAuto[aria-pressed=true]{color:#a4ecda;background:#a4ecda12;border-color:#a4ecda80}
+#swPanel button,#swPanel #swLink{overflow-wrap:anywhere;white-space:normal;height:auto}
+#swPanel .swButtons{flex-wrap:wrap;gap:5px;padding-top:12px}
+#swPanel .swButtons button{font-size:14px;padding:12px 10px}
+#swPanel #swGo{margin-inline-start:auto;min-width:31%}
+#swPanel .swNote{margin-bottom:13px}
+#swPanel .swMeters{margin-block:16px}
+#swPanel #swStep{letter-spacing:.08em}
+#swPanel #swHint{font-size:17px}
+#swPanel:dir(rtl) #swStep{letter-spacing:0}
+#swPanel .swGuide{min-height:53px}
+@media (max-width:440px){#swPanel .swLabel{flex-wrap:wrap}#swPanel .swMeters{grid-template-columns:1.2fr 1fr 1fr}#swPanel .swMeter{min-width:0}}
 
 /* Touch presentation of the same scenes. The game surface, HUD and pedals
    remain independent of menu scrolling and the on-screen keyboard. */
@@ -2532,7 +2618,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v106 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v107 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -51554,7 +51640,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         leverQ.setFromEuler(leverAxes.set(leverAngle - pi * 0.5, -0.33, 0.06, "XYZ"));
         const change = curve2(0, 0.33, progress) * (1 - curve2(0.67, 1, progress));
         for (const { hand: hand2, jacket, side } of arms) {
-          const pose = gripPose(angle, side, motion);
+          const pose = gripPose(angle, side, motion, state.directRim);
           const oneHand = side < 0 ? curve2(0, 1, state.leftHold ?? max2(reach, change)) : 0;
           const turn = pose.pitch + (state.leftGrip - pose.pitch) * oneHand;
           const release = pose.release * (1 - oneHand);
@@ -53161,23 +53247,36 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       const sustained = abs(raw) > 0.58 && raw * c.steerInput > 0;
       c.turnHold = sustained ? min(1.05, c.turnHold + h2) : max(0, c.turnHold - 3 * h2);
       const parking = (1 - smoothEdge(4.17, 6.11, spd)) * smoothEdge(0.34, 1.05, c.turnHold) * smoothEdge(0.1, 0.31, abs(c.delta));
-      const target = mix(cruise, -15.7 * c.delta, parking);
-      const error2 = target - c.angle;
-      const winding = abs(target) > abs(c.angle) && target * c.angle >= 0;
-      const rateLimit = winding ? mix(5.25, 3.24, parking) : 6.65;
-      const response = 16.5 - 4 * parking;
-      const travelLimit = min(rateLimit, sqrt(122 * abs(error2)));
-      const desiredRate = driveClamp(0.99 * response * error2, -travelLimit, travelLimit);
-      const slowing = (desiredRate - c.handRate) * c.handRate < 0;
-      const acceleration = driveClamp((desiredRate - c.handRate) * response * 1.94, slowing ? -89 : -47, slowing ? 89 : 47);
-      c.handRate += h2 * acceleration;
-      const before = c.angle;
-      c.angle += h2 * c.handRate;
-      if (abs(error2) < 3e-5 && abs(c.handRate) < 1e-3) {
-        c.angle = target;
-        c.handRate = 0;
+      const physical = calibratedRim(input);
+      const previousRim = c.directRim ? c.angle : rimFromGrip(c.angle);
+      const wasDirect = c.directRim, previousGesture = c.angle;
+      if (physical !== null) {
+        c.directRim = true;
+        c.angle = physical;
+        c.handRate = (physical - previousRim) / h2;
+      } else {
+        if (wasDirect) {
+          c.angle = keyboardGrip(previousRim);
+          c.handRate = 0;
+        }
+        c.directRim = false;
+        const target = mix(cruise, -15.7 * c.delta, parking);
+        const error2 = target - c.angle;
+        const winding = abs(target) > abs(c.angle) && target * c.angle >= 0;
+        const rateLimit = winding ? mix(5.25, 3.24, parking) : 6.65;
+        const response = 16.5 - 4 * parking;
+        const travelLimit = min(rateLimit, sqrt(122 * abs(error2)));
+        const desiredRate = driveClamp(0.99 * response * error2, -travelLimit, travelLimit);
+        const slowing = (desiredRate - c.handRate) * c.handRate < 0;
+        const acceleration = driveClamp((desiredRate - c.handRate) * response * 1.94, slowing ? -89 : -47, slowing ? 89 : 47);
+        c.handRate += h2 * acceleration;
+        c.angle += h2 * c.handRate;
+        if (abs(error2) < 3e-5 && abs(c.handRate) < 1e-3) {
+          c.angle = target;
+          c.handRate = 0;
+        }
       }
-      const rimStep = rimFromGrip(c.angle) - rimFromGrip(before);
+      const rimStep = (c.directRim ? c.angle : rimFromGrip(c.angle)) - previousRim;
       c.gripMotion = respond(c.gripMotion, smoothEdge(0.12, 2.4, abs(c.handRate)), 17, h2);
       if (input.handbrake > 0.08) c.hbTap = max(c.hbTap, 0.279 - 0.125 * c.hbPhase);
       c.hbTap = max(0, c.hbTap - h2);
@@ -53187,12 +53286,12 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       c.hbLift = smoothEdge(1, 2, c.hbPhase);
       const hold = c.hbReach > 0 || c.shift >= 0;
       if (hold && c.leftHold < 1) {
-        const base = gripPose(before, -1, 0).pitch;
+        const base = gripPose(previousGesture, -1, 0, wasDirect).pitch;
         c.leftGrip = mix(base, c.leftGrip, smoothEdge(0, 1, c.leftHold));
       }
       c.leftHold = hold ? 1 : max(0, c.leftHold - h2 / 0.16);
       if (c.leftHold > 0) c.leftGrip = driveClamp(c.leftGrip - rimStep, -1.67, 1.72);
-      else c.leftGrip = gripPose(c.angle, -1, 0).pitch;
+      else c.leftGrip = gripPose(c.angle, -1, 0, c.directRim).pitch;
       const turn = c.delta, cb = cos(c.body), sb = sin(c.body);
       const ratio = reverse ? 10.3 : gearRatios[c.gear], cut = c.shift < 0 ? 1 : 1 - 0.73 * bell(c.shift, 0.49, 0.195);
       const rearSpin = 0.5 * (c.wheels[2].rolling + c.wheels[3].rolling);
@@ -53449,7 +53548,26 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       const p = abs(a);
       return Math.sign(a) * (upperGrip(min(p, 3.55)) - 0.025 + max(0, p - 3.55));
     }
-    function gripPose(a, side, motion) {
+    function calibratedRim(input) {
+      if (!input || !Number.isFinite(input.wheelRange)) return null;
+      const reading = Number.isFinite(input.rimSteer) ? input.rimSteer : input.steer;
+      if (!Number.isFinite(reading)) return null;
+      return -driveClamp(reading, -1, 1) * driveClamp(input.wheelRange, 180, 1080) * Math.PI / 360;
+    }
+    function keyboardGrip(rim) {
+      const p = abs(rim), limit = rimFromGrip(3.55);
+      return Math.sign(rim) * (p <= 1.25 ? p : p < limit ? 1.25 + 0.442 * Math.atanh((p - 1.25) / 0.442) : 3.55 + p - limit);
+    }
+    function gripPose(a, side, motion, direct = false) {
+      if (direct) {
+        const travel = abs(a), handover = rimFromGrip(3.55);
+        if (travel <= handover) {
+          if (a * side >= 0) return { pitch: 0.025 + travel, release: 0 };
+          const lift = smoothEdge(0.54, handover, travel);
+          return { pitch: 0.025 - travel + (0.84 + handover - 0.025) * lift, release: 4 * lift * (1 - lift) * motion };
+        }
+        a = Math.sign(a) * (3.55 + travel - handover);
+      }
       const p = abs(a), up = a * side >= 0;
       let pitch, release = 0;
       if (p <= 3.55) {
@@ -57504,7 +57622,7 @@ vec4 wipeMarks(vec2 p){
         parkLever.rotation.x = 0.229 + 0.623 * raised;
         parkButton.position.z = -0.319 + 6e-3 * state.hbReach;
         parkTarget.set(0, 1e-3, -0.251).applyQuaternion(parkLever.quaternion).add(parkMount.position);
-        rim.rotation.z = rimFromGrip(angle);
+        rim.rotation.z = state.directRim ? angle : rimFromGrip(angle);
         moveHands(progress, angle, hub, shift.position, state, parkTarget, parkLever.rotation.x);
       }
       const setDepthBatches = buildCabinDepthBatches(c, lampsInside);
@@ -61818,7 +61936,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         gridSteps = 0;
         pendingShifts.length = 0;
       }, askShift = function(direction) {
-        if (mode !== "run" || car.crashing || desktopPad?.active || window.pioneer.open || movie.blocked) return;
+        if (mode !== "run" || car.crashing || usingPad() || window.pioneer.open || movie.blocked) return;
         if (!manualShift) {
           flash(tr("\u0412\u043A\u043B\u044E\u0447\u0438 \u0440\u0443\u0447\u043D\u0443\u044E \u043A\u043E\u0440\u043E\u0431\u043A\u0443 \u0432 \u043F\u0430\u0443\u0437\u0435"));
           return;
@@ -61892,6 +62010,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         location.reload();
       }, interpolate = function(o, a, b, f) {
         for (const k of motionKeys) o[k] = mix(a[k], b[k], f);
+        o.directRim = b.directRim;
+        if (a.directRim !== b.directRim) o.angle = b.angle;
         o.recoverableHit = b.recoverableHit;
         o.lensKmh = mix(a.lensKmh, b.lensKmh, f);
         o.gear = b.gear;
@@ -61932,6 +62052,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         get("toast").hidden = false;
         toastTimer = setTimeout(() => get("toast").hidden = true, 1650);
       }, setMode = function(m) {
+        if (m === "run" && simple?.enabled()) simple.guard();
         nextRear = null;
         if (mode === "mirrors" && m !== "mirrors") {
           inspectMirror = 0;
@@ -63032,7 +63153,20 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           change();
           labels();
         };
-        return { ...input, labels, get active() {
+        function wheel(on) {
+          input.reset();
+          state = null;
+          lastState = deviceKey = "";
+          show(link, !on);
+          if (!on) return;
+          for (const b of methodsUI) b.setAttribute("aria-pressed", "false");
+          show(get("padDetails"), false);
+          show(hint, false);
+          show(link, false);
+          show(list, false);
+          gearKeys?.show(false);
+        }
+        return { ...input, labels, wheel, get active() {
           return input.active;
         }, get capturing() {
           return input.capturing;
@@ -63179,8 +63313,535 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           shortCaps: () => pair.map(display2),
           direction: (code) => code === pair[0] ? 1 : code === pair[1] ? -1 : 0
         };
+      }, makeSimpleInputs = function() {
+        const key = "minus34.simpleWheel360.v1";
+        const clamp2 = (x) => Math.max(0, Math.min(1, x));
+        const clean = (x, d = 0.017) => clamp2((x - d) / (1 - d));
+        const opposite = (a, b) => a * b < 0;
+        function span(s, delta) {
+          const low = s.kind === "axes" ? -1 : 0;
+          return delta < 0 ? Math.min(delta, low - s.rest) : Math.max(delta, 1 - s.rest);
+        }
+        const same = (a, b) => a.id === b.id && a.kind === b.kind && a.index === b.index;
+        const good = (p) => Array.isArray(p) && p.length === 3 && p.every((s, i) => s && typeof s.id === "string" && ["axes", "buttons"].includes(s.kind) && Number.isInteger(s.index) && s.index >= 0 && Number.isFinite(s.rest) && Number.isFinite(s.end) && Math.abs(s.end) > 0.15 && (i || s.kind === "axes" && Number.isFinite(s.right) && Math.abs(s.right) > 0.15 && opposite(s.right, s.end))) && !same(p[0], p[1]) && !same(p[0], p[2]) && (!same(p[1], p[2]) || p[1].kind === "axes" && opposite(p[1].end, p[2].end));
+        const shortName = (name) => name.replace(/\s*\([^)]*(?:vendor|product)[^)]*\)|^(?:[\da-f]{4}[-:]){2}\s*/ig, "").trim().slice(0, 48) || "\u0420\u0443\u043B\u044C";
+        let applied = window[key], step = -1, draft = [], baseline = [], motion = null, hint = "", blocked = false;
+        if (!good(applied)) try {
+          applied = JSON.parse(localStorage.getItem(key));
+        } catch {
+        }
+        if (!good(applied)) applied = null;
+        function devices() {
+          blocked = false;
+          try {
+            return Array.from(navigator.getGamepads()).filter((d) => d && d.connected !== false);
+          } catch {
+            blocked = true;
+            return [];
+          }
+        }
+        function signal(p, kind, n) {
+          const b = p?.[kind]?.[n];
+          return kind === "axes" ? b : typeof b === "number" ? b : b?.value ?? (b?.pressed === void 0 ? void 0 : +b.pressed);
+        }
+        function device(pads, s) {
+          return pads.find((d) => d.id === s.id && d.index === s.pad) || (pads.filter((d) => d.id === s.id).length === 1 ? pads.find((d) => d.id === s.id) : null);
+        }
+        function read(pads, s) {
+          return signal(device(pads, s), s.kind, s.index) - s.rest;
+        }
+        function prepare(pads) {
+          motion = null;
+          baseline = [];
+          for (const p of pads) for (const kind of step ? ["axes", "buttons"] : ["axes"]) {
+            for (let index = 0; index < (p[kind]?.length || 0); index++) {
+              const s = { id: p.id, pad: p.index, kind, index, rest: signal(p, kind, index) };
+              if (!Number.isFinite(s.rest) || step && same(s, draft[0])) continue;
+              if (step === 2 && same(s, draft[1])) s.rest = draft[1].rest;
+              baseline.push(s);
+            }
+          }
+          hint = ["\u041F\u043E\u0432\u0435\u0440\u043D\u0438 \u0440\u0443\u043B\u044C \u0434\u043E \u0443\u043F\u043E\u0440\u0430 \u0432\u043B\u0435\u0432\u043E", "\u041D\u0430\u0436\u043C\u0438 \u0433\u0430\u0437 \u0434\u043E \u0443\u043F\u043E\u0440\u0430", "\u041D\u0430\u0436\u043C\u0438 \u0442\u043E\u0440\u043C\u043E\u0437 \u0434\u043E \u0443\u043F\u043E\u0440\u0430"][step];
+        }
+        const review = "\u041F\u0440\u043E\u0432\u0435\u0440\u044C \u0440\u0443\u043B\u044C \u0438 \u043F\u0435\u0434\u0430\u043B\u0438 \u043F\u043E \u0448\u043A\u0430\u043B\u0430\u043C";
+        const free = (profile, n) => Number.isInteger(n) && n >= 0 && !profile.some((s) => s.kind === "buttons" && s.id === profile[0].id && s.index === n);
+        function validPair(profile) {
+          const { up, down } = profile[0];
+          return up == null && down == null || up !== down && free(profile, up) && free(profile, down);
+        }
+        if (applied && !validPair(applied)) applied = applied.map((s) => ({ ...s, up: null, down: null }));
+        let binding = 0, source = null, armed = false, ignored = /* @__PURE__ */ new Set();
+        const pressed = (p, n) => !!p.buttons[n]?.pressed || signal(p, "buttons", n) > 0.5;
+        const held = (p) => Array.from(p.buttons || [], (_, i) => i).filter((i) => pressed(p, i));
+        const prompt = () => binding > 0 ? "\u041D\u0430\u0436\u043C\u0438 \u043A\u043D\u043E\u043F\u043A\u0443 \u043F\u043E\u0432\u044B\u0448\u0435\u043D\u0438\u044F \u043F\u0435\u0440\u0435\u0434\u0430\u0447\u0438" : "\u041D\u0430\u0436\u043C\u0438 \u043A\u043D\u043E\u043F\u043A\u0443 \u043F\u043E\u043D\u0438\u0436\u0435\u043D\u0438\u044F \u043F\u0435\u0440\u0435\u0434\u0430\u0447\u0438";
+        function resetKeys() {
+          source = null;
+          armed = false;
+          binding = 0;
+          ignored.clear();
+        }
+        function begin() {
+          resetKeys();
+          step = 0;
+          draft = [];
+          prepare(devices());
+        }
+        function cancel() {
+          resetKeys();
+          step = -1;
+          draft = [];
+          motion = null;
+          baseline = [];
+          hint = "";
+        }
+        function edit() {
+          if (!applied) return false;
+          cancel();
+          draft = applied.map((s) => ({ ...s }));
+          step = 3;
+          hint = review;
+          return true;
+        }
+        function bind(dir) {
+          if (step !== 3 || ![0, 1, -1].includes(dir)) return false;
+          resetKeys();
+          hint = review;
+          if (!dir) return true;
+          const pads = devices(), p = device(pads, draft[0]);
+          if (!p || !live(pads, draft)) return false;
+          binding = dir;
+          source = p.index;
+          ignored = new Set(held(p));
+          armed = true;
+          hint = prompt();
+          return true;
+        }
+        function clearBindings() {
+          if (!bind(0)) return false;
+          delete draft[0].up;
+          delete draft[0].down;
+          return true;
+        }
+        function learn(p) {
+          if (!p || p.index !== source) {
+            bind(0);
+            return;
+          }
+          for (const n2 of ignored) if (!pressed(p, n2)) ignored.delete(n2);
+          const keys2 = held(p).filter((n2) => !ignored.has(n2));
+          if (!keys2.length) {
+            armed = true;
+            return;
+          }
+          if (!armed) return;
+          armed = false;
+          if (keys2.length !== 1) {
+            hint = "\u041D\u0430\u0436\u043C\u0438 \u043E\u0434\u043D\u0443 \u043A\u043D\u043E\u043F\u043A\u0443";
+            return;
+          }
+          const n = keys2[0], wheel = draft[0];
+          if (!free(draft, n) || n === (binding > 0 ? wheel.down : wheel.up)) {
+            hint = "\u042D\u0442\u0430 \u043A\u043D\u043E\u043F\u043A\u0430 \u0443\u0436\u0435 \u0437\u0430\u043D\u044F\u0442\u0430";
+            return;
+          }
+          wheel[binding > 0 ? "up" : "down"] = n;
+          bind(0);
+        }
+        function shiftEdge(p, up, down) {
+          if (!p || up == null || down == null) {
+            resetKeys();
+            return 0;
+          }
+          if (source !== p.index) {
+            source = p.index;
+            armed = false;
+          }
+          const a = pressed(p, up), b = pressed(p, down);
+          const shift = armed ? Number(a) - Number(b) : 0;
+          armed = !a && !b;
+          return shift;
+        }
+        function hasButtons(p, s) {
+          return !!p && [s.up, s.down].every((n) => n == null || Number.isFinite(signal(p, "buttons", n)));
+        }
+        function save() {
+          if (step !== 3 || binding || !good(draft) || !validPair(draft)) return false;
+          const pads = devices();
+          if (!live(pads, draft) || !hasButtons(device(pads, draft[0]), draft[0])) return false;
+          applied = draft;
+          window[key] = applied;
+          try {
+            localStorage.setItem(key, JSON.stringify(applied));
+          } catch {
+          }
+          cancel();
+          return true;
+        }
+        const live = (pads, profile) => !!profile && profile.every((s) => Number.isFinite(read(pads, s)));
+        function capture(pads) {
+          if (!baseline.length) prepare(pads);
+          if (!motion) {
+            let best2 = 0.16;
+            for (const s of baseline) {
+              const x2 = read(pads, s);
+              if (step === 2 && same(s, draft[1]) && (s.kind !== "axes" || !opposite(x2, draft[1].end))) continue;
+              const weight = Math.abs(x2) * (s.kind === "buttons" ? 0.7 : 1);
+              if (weight > best2) {
+                best2 = weight;
+                motion = { ...s, end: x2 };
+              }
+            }
+            if (!motion) return;
+          }
+          const x = read(pads, motion);
+          if (!Number.isFinite(x)) {
+            prepare(pads);
+            return;
+          }
+          if (!opposite(x, motion.end) && Math.abs(x) > Math.abs(motion.end)) motion.end = x;
+          if (!step) {
+            if (opposite(x, motion.end) && Math.abs(x) > 0.16 && Math.abs(x) > Math.abs(motion.right || 0)) motion.right = x;
+            if (!motion.right) {
+              hint = motion.end / span(motion, motion.end) > 0.93 ? "\u0422\u0435\u043F\u0435\u0440\u044C \u043F\u043E\u0432\u0435\u0440\u043D\u0438 \u0434\u043E \u0443\u043F\u043E\u0440\u0430 \u0432\u043F\u0440\u0430\u0432\u043E" : "\u041F\u043E\u0432\u0435\u0440\u043D\u0438 \u0440\u0443\u043B\u044C \u0434\u043E \u0443\u043F\u043E\u0440\u0430 \u0432\u043B\u0435\u0432\u043E";
+              return;
+            }
+            hint = motion.right / span(motion, motion.right) > 0.93 ? "\u0412\u0435\u0440\u043D\u0438 \u0440\u0443\u043B\u044C \u0432 \u0446\u0435\u043D\u0442\u0440" : "\u041F\u043E\u0432\u0435\u0440\u043D\u0438 \u0440\u0443\u043B\u044C \u0434\u043E \u0443\u043F\u043E\u0440\u0430 \u0432\u043F\u0440\u0430\u0432\u043E";
+            if (Math.abs(x) > 0.065) return;
+          } else {
+            if (Math.abs(motion.end) < 0.4) {
+              if (Math.abs(x) < 0.06) motion = null;
+              return;
+            }
+            if (motion.end / span(motion, motion.end) > 0.93) hint = step === 1 ? "\u041E\u0442\u043F\u0443\u0441\u0442\u0438 \u0433\u0430\u0437" : "\u041E\u0442\u043F\u0443\u0441\u0442\u0438 \u0442\u043E\u0440\u043C\u043E\u0437";
+            if (Math.abs(x) > 0.055) return;
+          }
+          draft.push(motion);
+          motion = null;
+          step++;
+          if (step === 3) hint = review;
+          else prepare(pads);
+        }
+        function poll() {
+          const pads = devices(), available = !!pads.length;
+          if (step >= 0 && step < 3) {
+            if (!available || !live(pads, draft)) {
+              draft = [];
+              step = 0;
+              prepare(pads);
+            } else {
+              if (pads.some((p2) => !baseline.some((s) => s.id === p2.id && s.pad === p2.index) && (p2.axes.length || step && p2.buttons.length) && !draft.some((s) => s.id === p2.id && s.pad === p2.index))) prepare(pads);
+              capture(pads);
+            }
+          }
+          const profile = step < 0 ? applied : draft;
+          const wheel = profile?.[0], p = wheel && device(pads, wheel);
+          const connected = !!(profile?.length === 3 && live(pads, profile) && (step === 3 || hasButtons(p, wheel)));
+          if (binding) learn(connected ? p : null);
+          const up = wheel?.up ?? null, down = wheel?.down ?? null;
+          const shift = step === -1 ? shiftEdge(connected ? p : null, up, down) : 0;
+          const name = wheel?.id || motion?.id || pads[0]?.id;
+          const result = {
+            available,
+            device: name ? shortName(name) : "",
+            active: !!applied,
+            connected,
+            step,
+            up,
+            down,
+            binding,
+            shift,
+            hint: blocked ? "\u041E\u0442\u043A\u0440\u043E\u0439 \u0438\u0433\u0440\u0443 \u0432 Chrome \u0438\u043B\u0438 Edge \u0438 \u0440\u0430\u0437\u0440\u0435\u0448\u0438 \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u043C" : !available ? "\u041D\u0430\u0436\u043C\u0438 \u043B\u044E\u0431\u0443\u044E \u043A\u043D\u043E\u043F\u043A\u0443 \u043D\u0430 \u0440\u0443\u043B\u0435" : (step === 3 || step === -1 && applied) && !connected ? "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438 \u0440\u0443\u043B\u044C \u0438 \u043F\u0435\u0434\u0430\u043B\u0438" : hint,
+            steer: 0,
+            throttle: 0,
+            brake: 0
+          };
+          if (!available || step === -1 && !connected || step === 3 && !connected) return result;
+          for (let i = 0; i < 3; i++) {
+            const s = profile?.[i] || (i === step ? motion : null);
+            if (!s) continue;
+            const x = read(pads, s);
+            if (!Number.isFinite(x)) continue;
+            const end = s === motion ? span(s, s.end) : s.end;
+            if (i === 0) {
+              const right = s === motion ? span(s, s.right || -s.end) : s.right;
+              result.steer = (opposite(x, end) ? clean(x / right) : -clean(x / end)) || 0;
+            } else result[i === 1 ? "throttle" : "brake"] = clean(x / end, 0.025);
+          }
+          return result;
+        }
+        return { begin, poll, save, cancel, bind, edit, clearBindings };
+      }, wheelNoticeOpen = function() {
+        return !!get("swPanel")?.open;
+      }, mountWheelChoices = function(setTransmission) {
+        const area2 = document.createElement("section");
+        area2.id = "wheelChoices";
+        area2.setAttribute("aria-labelledby", "swHeading");
+        area2.innerHTML = `
+ <div id="swHeading"><span data-sw="\u0420\u0443\u043B\u044C"></span><span id="swActive" hidden></span></div>
+ <div class="swPair">
+  <button type="button" id="swOpen" aria-haspopup="dialog">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M3 14Q16 10 29 14M4 17q9 0 10 12m14-12q-9 0-10 12"/><circle cx="16" cy="16" r="2.1"/></svg>
+   <strong data-sw="\u041E\u0431\u044B\u0447\u043D\u044B\u0439"></strong>
+   <small data-sw="360\xB0 \xB7 \u0420\u0443\u043B\u044C \u0438 \u043F\u0435\u0434\u0430\u043B\u0438"></small>
+  </button>
+  <button type="button" id="swSim" aria-haspopup="dialog">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 24a13 13 0 1 1 22 0H5Z M16 5v4M7 10l3 3m-6 5h4m20 0h-4M17 18l6-8"/><circle cx="16" cy="20" r="2"/></svg>
+   <strong data-sw="\u0421\u0438\u043C\u0443\u043B\u044F\u0446\u0438\u044F"></strong>
+   <small data-sw="\u0424\u0438\u0437\u0438\u043A\u0430 \xB7 \u041A\u041F\u041F \xB7 FFB"></small>
+  </button>
+ </div>`;
+        get("padHelp").after(area2);
+        const wheelPhrases = { "\u0420\u0443\u043B\u044C": ["Wheel", "Lenkrad", "Volant", "Volante", "Volante", "\u0627\u0644\u0645\u0642\u0648\u062F", "\u30CF\u30F3\u30C9\u30EB", "\u65B9\u5411\u76D8"], "\u041E\u0431\u044B\u0447\u043D\u044B\u0439": ["Standard", "Standard", "Standard", "Est\xE1ndar", "Padr\xE3o", "\u0639\u0627\u062F\u064A", "\u6A19\u6E96", "\u6807\u51C6"], "360\xB0 \xB7 \u0420\u0443\u043B\u044C \u0438 \u043F\u0435\u0434\u0430\u043B\u0438": ["360\xB0 \xB7 Wheel and pedals", "360\xB0 \xB7 Lenkrad und Pedale", "360\xB0 \xB7 Volant et p\xE9dales", "360\xB0 \xB7 Volante y pedales", "360\xB0 \xB7 Volante e pedais", "360\xB0 \xB7 \u0627\u0644\u0645\u0642\u0648\u062F \u0648\u0627\u0644\u062F\u0648\u0627\u0633\u0627\u062A", "360\xB0 \xB7 \u30CF\u30F3\u30C9\u30EB\u3068\u30DA\u30C0\u30EB", "360\xB0 \xB7 \u65B9\u5411\u76D8\u548C\u8E0F\u677F"], "\u0421\u0438\u043C\u0443\u043B\u044F\u0446\u0438\u044F": ["Simulation", "Simulation", "Simulation", "Simulaci\xF3n", "Simula\xE7\xE3o", "\u0645\u062D\u0627\u0643\u0627\u0629", "\u30B7\u30DF\u30E5\u30EC\u30FC\u30B7\u30E7\u30F3", "\u6A21\u62DF"], "\u0424\u0438\u0437\u0438\u043A\u0430 \xB7 \u041A\u041F\u041F \xB7 FFB": ["Physics \xB7 Gears \xB7 FFB", "Physik \xB7 Getriebe \xB7 FFB", "Physique \xB7 Bo\xEEte \xB7 FFB", "F\xEDsica \xB7 Marchas \xB7 FFB", "F\xEDsica \xB7 C\xE2mbio \xB7 FFB", "\u0627\u0644\u0641\u064A\u0632\u064A\u0627\u0621 \xB7 \u0627\u0644\u063A\u064A\u0627\u0631\u0627\u062A \xB7 FFB", "\u7269\u7406\u8A2D\u5B9A \xB7 \u30AE\u30A2 \xB7 FFB", "\u7269\u7406 \xB7 \u53D8\u901F\u7BB1 \xB7 \u529B\u53CD\u9988"], "\u041E\u0431\u044B\u0447\u043D\u044B\u0439 \u0440\u0443\u043B\u044C": ["Standard wheel mode", "Lenkrad \xB7 Standard", "Volant \xB7 Standard", "Volante \xB7 Est\xE1ndar", "Volante \xB7 Padr\xE3o", "\u0627\u0644\u0645\u0642\u0648\u062F \xB7 \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0639\u0627\u062F\u064A", "\u30CF\u30F3\u30C9\u30EB \xB7 \u6A19\u6E96", "\u65B9\u5411\u76D8 \xB7 \u6807\u51C6\u6A21\u5F0F"], "\u041E\u0431\u044B\u0447\u043D\u044B\u0439 \xB7 360\xB0": ["Standard \xB7 360\xB0", "Standard \xB7 360\xB0", "Standard \xB7 360\xB0", "Est\xE1ndar \xB7 360\xB0", "Padr\xE3o \xB7 360\xB0", "\u0639\u0627\u062F\u064A \xB7 360\xB0", "\u6A19\u6E96 \xB7 360\xB0", "\u6807\u51C6 \xB7 360\xB0"], "\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043E": ["Device connected", "Ger\xE4t verbunden", "P\xE9riph\xE9rique connect\xE9", "Dispositivo conectado", "Dispositivo conectado", "\u0627\u0644\u062C\u0647\u0627\u0632 \u0645\u062A\u0635\u0644", "\u30C7\u30D0\u30A4\u30B9\u63A5\u7D9A\u6E08\u307F", "\u8BBE\u5907\u5DF2\u8FDE\u63A5"], "\u0420\u0443\u043B\u044C \u043D\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0451\u043D": ["Wheel not connected", "Lenkrad nicht verbunden", "Volant non connect\xE9", "Volante sin conectar", "Volante desconectado", "\u0627\u0644\u0645\u0642\u0648\u062F \u063A\u064A\u0631 \u0645\u062A\u0635\u0644", "\u30CF\u30F3\u30C9\u30EB\u672A\u63A5\u7D9A", "\u65B9\u5411\u76D8\u672A\u8FDE\u63A5"], "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435": ["Connection", "Verbindung", "Connexion", "Conexi\xF3n", "Conex\xE3o", "\u0627\u0644\u0627\u062A\u0635\u0627\u0644", "\u63A5\u7D9A", "\u8FDE\u63A5"], "\u0428\u0430\u0433 {0} \u0438\u0437 3": ["Step {0} of 3", "Schritt {0} von 3", "\xC9tape {0} sur 3", "Paso {0} de 3", "Etapa {0} de 3", "\u0627\u0644\u062E\u0637\u0648\u0629 {0} \u0645\u0646 3", "\u30B9\u30C6\u30C3\u30D7 {0} / 3", "\u7B2C {0} \u6B65\uFF0C\u5171 3 \u6B65"], "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430": ["Input check", "Eingabetest", "Test des commandes", "Prueba de controles", "Teste dos controles", "\u0627\u062E\u062A\u0628\u0627\u0631 \u0627\u0644\u062A\u062D\u0643\u0645", "\u5165\u529B\u30C6\u30B9\u30C8", "\u8F93\u5165\u6D4B\u8BD5"], "\u041F\u0435\u0440\u0435\u0434 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u043E\u0439": ["Before setup", "Vor der Einrichtung", "Avant le r\xE9glage", "Antes de configurar", "Antes de configurar", "\u0642\u0628\u0644 \u0627\u0644\u0625\u0639\u062F\u0627\u062F", "\u8A2D\u5B9A\u306E\u524D\u306B", "\u8BBE\u7F6E\u524D"], "\u041F\u043E\u0441\u0442\u0430\u0432\u044C \u0440\u0443\u043B\u044C \u043F\u043E \u0446\u0435\u043D\u0442\u0440\u0443 \u0438 \u043E\u0442\u043F\u0443\u0441\u0442\u0438 \u043F\u0435\u0434\u0430\u043B\u0438": ["Center the wheel and release the pedals", "Stelle das Lenkrad gerade und lass die Pedale los", "Centre le volant et rel\xE2che les p\xE9dales", "Centra el volante y suelta los pedales", "Centralize o volante e solte os pedais", "\u0636\u0639 \u0627\u0644\u0645\u0642\u0648\u062F \u0641\u064A \u0627\u0644\u0645\u0646\u062A\u0635\u0641 \u0648\u0627\u0631\u0641\u0639 \u0642\u062F\u0645\u064A\u0643 \u0639\u0646 \u0627\u0644\u062F\u0648\u0627\u0633\u0627\u062A", "\u30CF\u30F3\u30C9\u30EB\u3092\u4E2D\u592E\u306B\u623B\u3057\u3001\u30DA\u30C0\u30EB\u3092\u96E2\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u5C06\u65B9\u5411\u76D8\u56DE\u6B63\u5E76\u677E\u5F00\u8E0F\u677F"], "\u0412 \u0434\u0440\u0430\u0439\u0432\u0435\u0440\u0435 \u043F\u043E\u0441\u0442\u0430\u0432\u044C 360\xB0 \u043E\u0442 \u0443\u043F\u043E\u0440\u0430 \u0434\u043E \u0443\u043F\u043E\u0440\u0430. \u041F\u043E\u043C\u043E\u0449\u044C \u0432 \u043F\u043E\u0432\u043E\u0440\u043E\u0442\u0430\u0445 \u043A\u0430\u043A \u043D\u0430 \u043A\u043B\u0430\u0432\u0438\u0430\u0442\u0443\u0440\u0435.": ["Set the wheel\u2019s total rotation to 360\xB0 in the driver. Steering assist works just like on the keyboard.", "Stelle im Treiber 360\xB0 von Anschlag zu Anschlag ein. Die Lenkhilfe wirkt wie bei der Tastatur.", "R\xE8gle la rotation totale sur 360\xB0 dans le pilote. L\u2019aide au braquage est la m\xEAme qu\u2019au clavier.", "Ajusta el giro total a 360\xB0 en el software del volante. La ayuda al girar es la misma que con el teclado.", "Ajuste a rota\xE7\xE3o total para 360\xB0 no driver. A assist\xEAncia nas curvas \xE9 a mesma do teclado.", "\u0627\u0636\u0628\u0637 \u0625\u062C\u0645\u0627\u0644\u064A \u062F\u0648\u0631\u0627\u0646 \u0627\u0644\u0645\u0642\u0648\u062F \u0639\u0644\u0649 360\xB0 \u0641\u064A \u0628\u0631\u0646\u0627\u0645\u062C \u0627\u0644\u062A\u0634\u063A\u064A\u0644. \u0627\u0644\u0645\u0633\u0627\u0639\u062F\u0629 \u0641\u064A \u0627\u0644\u0645\u0646\u0639\u0637\u0641\u0627\u062A \u0645\u062B\u0644 \u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0641\u0627\u062A\u064A\u062D.", "\u30C9\u30E9\u30A4\u30D0\u30FC\u3067\u5DE6\u53F3\u306E\u7DCF\u56DE\u8EE2\u89D2\u3092360\xB0\u306B\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30B9\u30C6\u30A2\u30EA\u30F3\u30B0\u88DC\u52A9\u306F\u30AD\u30FC\u30DC\u30FC\u30C9\u3068\u540C\u3058\u3067\u3059\u3002", "\u8BF7\u5728\u9A71\u52A8\u7A0B\u5E8F\u4E2D\u5C06\u65B9\u5411\u76D8\u603B\u8F6C\u89D2\u8BBE\u4E3A 360\xB0\u3002\u8F6C\u5411\u8F85\u52A9\u4E0E\u952E\u76D8\u6A21\u5F0F\u76F8\u540C\u3002"], "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u0437\u0430 3 \u0448\u0430\u0433\u0430": ["Set up in 3 steps", "In 3 Schritten einrichten", "Configurer en 3 \xE9tapes", "Configurar en 3 pasos", "Configurar em 3 etapas", "\u0625\u0639\u062F\u0627\u062F \u0641\u064A 3 \u062E\u0637\u0648\u0627\u062A", "3\u30B9\u30C6\u30C3\u30D7\u3067\u8A2D\u5B9A", "\u4E09\u6B65\u8BBE\u7F6E"], "\u041D\u0430\u0447\u0430\u0442\u044C \u0437\u0430\u043D\u043E\u0432\u043E": ["Start over", "Neu beginnen", "Recommencer", "Volver a empezar", "Recome\xE7ar", "\u0627\u0644\u0628\u062F\u0621 \u0645\u0646 \u062C\u062F\u064A\u062F", "\u3084\u308A\u76F4\u3059", "\u91CD\u65B0\u5F00\u59CB"], "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C": ["Apply", "\xDCbernehmen", "Appliquer", "Aplicar", "Aplicar", "\u062A\u0637\u0628\u064A\u0642", "\u9069\u7528", "\u5E94\u7528"], "\u0411\u0435\u0437 \u0440\u0443\u043B\u044F": ["Disable wheel", "Ohne Lenkrad", "Sans volant", "Sin volante", "Sem volante", "\u0628\u062F\u0648\u0646 \u0645\u0642\u0648\u062F", "\u30CF\u30F3\u30C9\u30EB\u3092\u4F7F\u308F\u306A\u3044", "\u505C\u7528\u65B9\u5411\u76D8"], "\u041F\u0435\u0440\u0435\u043D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C": ["Recalibrate", "Neu kalibrieren", "Recalibrer", "Recalibrar", "Recalibrar", "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u0639\u0627\u064A\u0631\u0629", "\u518D\u8ABF\u6574", "\u91CD\u65B0\u6821\u51C6"], "\u0410\u0432\u0442\u043E\u043C\u0430\u0442": ["Automatic", "Automatik", "Automatique", "Autom\xE1tico", "Autom\xE1tico", "\u062A\u0644\u0642\u0627\u0626\u064A", "\u30AA\u30FC\u30C8\u30DE", "\u81EA\u52A8\u6321"], "\u041E\u0442\u043C\u0435\u043D\u0430": ["Cancel", "Abbrechen", "Annuler", "Cancelar", "Cancelar", "\u0625\u0644\u063A\u0627\u0621", "\u30AD\u30E3\u30F3\u30BB\u30EB", "\u53D6\u6D88"], "\u041F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u043F\u0435\u0440\u0435\u0434\u0430\u0447": ["Gear shifting", "Gangschaltung", "Changement de vitesse", "Cambio de marchas", "Troca de marchas", "\u062A\u0628\u062F\u064A\u0644 \u0627\u0644\u063A\u064A\u0627\u0631\u0627\u062A", "\u30AE\u30A2\u64CD\u4F5C", "\u6362\u6321"], "\u041D\u0430\u0437\u043D\u0430\u0447\u044C \u043E\u0431\u0435 \u043A\u043D\u043E\u043F\u043A\u0438 \u0438\u043B\u0438 \u0432\u044B\u0431\u0435\u0440\u0438 \u0430\u0432\u0442\u043E\u043C\u0430\u0442": ["Assign both buttons or choose Automatic", "Belege beide Tasten oder w\xE4hle Automatik", "Attribue les deux touches ou choisis Automatique", "Asigna ambos botones o elige Autom\xE1tico", "Atribua os dois bot\xF5es ou escolha Autom\xE1tico", "\u0639\u064A\u0651\u0646 \u0627\u0644\u0632\u0631\u064A\u0646 \u0623\u0648 \u0627\u062E\u062A\u0631 \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062A\u0644\u0642\u0627\u0626\u064A", "\u4E21\u65B9\u306E\u30DC\u30BF\u30F3\u3092\u5272\u308A\u5F53\u3066\u308B\u304B\u3001\u30AA\u30FC\u30C8\u30DE\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044", "\u8BF7\u5206\u914D\u4E24\u4E2A\u6309\u952E\u6216\u9009\u62E9\u81EA\u52A8\u6321"], "\u041D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C": ["Assign", "Belegen", "Attribuer", "Asignar", "Atribuir", "\u062A\u0639\u064A\u064A\u0646", "\u5272\u308A\u5F53\u3066", "\u5206\u914D"], "\u041A\u043D\u043E\u043F\u043A\u0430 {0}": ["Button {0}", "Taste {0}", "Touche {0}", "Bot\xF3n {0}", "Bot\xE3o {0}", "\u0632\u0631 {0}", "\u30DC\u30BF\u30F3{0}", "\u6309\u952E {0}"], "\u041D\u0430\u0436\u043C\u0438 \u043A\u043D\u043E\u043F\u043A\u0443\u2026": ["Press a button\u2026", "Taste dr\xFCcken\u2026", "Appuie sur une touche\u2026", "Pulsa un bot\xF3n\u2026", "Pressione um bot\xE3o\u2026", "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0632\u0631\u2026", "\u30DC\u30BF\u30F3\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u2026", "\u8BF7\u6309\u4E0B\u6309\u952E\u2026"], "\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0432\u044B\u0448\u0435": ["Shift up", "Hochschalten", "Monter un rapport", "Subir marcha", "Subir marcha", "\u0631\u0641\u0639 \u0627\u0644\u063A\u064A\u0627\u0631", "\u30B7\u30D5\u30C8\u30A2\u30C3\u30D7", "\u5347\u6321"], "\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043D\u0438\u0436\u0435": ["Shift down", "Herunterschalten", "R\xE9trograder", "Bajar marcha", "Reduzir marcha", "\u062E\u0641\u0636 \u0627\u0644\u063A\u064A\u0627\u0631", "\u30B7\u30D5\u30C8\u30C0\u30A6\u30F3", "\u964D\u6321"], "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438": ["Disconnected", "Getrennt", "D\xE9connect\xE9", "Sin conexi\xF3n", "Desconectado", "\u063A\u064A\u0631 \u0645\u062A\u0635\u0644", "\u672A\u63A5\u7D9A", "\u5DF2\u65AD\u5F00"], "\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435 \u043D\u0430 \u0440\u0443\u043B\u0435": ["Wheel controls", "Lenkradsteuerung", "Conduite au volant", "Control con volante", "Controle com volante", "\u0627\u0644\u062A\u062D\u0643\u0645 \u0628\u0627\u0644\u0645\u0642\u0648\u062F", "\u30CF\u30F3\u30C9\u30EB\u64CD\u4F5C", "\u65B9\u5411\u76D8\u64CD\u63A7"], "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u0438\u043C\u0443\u043B\u044F\u0446\u0438\u044E": ["Open simulation", "Simulation \xF6ffnen", "Ouvrir la simulation", "Abrir simulaci\xF3n", "Abrir simula\xE7\xE3o", "\u0641\u062A\u062D \u0627\u0644\u0645\u062D\u0627\u0643\u0627\u0629", "\u30B7\u30DF\u30E5\u30EC\u30FC\u30B7\u30E7\u30F3\u3092\u958B\u304F", "\u6253\u5F00\u6A21\u62DF\u6A21\u5F0F"], "\u0412 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E\u0439 \u0432\u0435\u0440\u0441\u0438\u0438 \u043C\u043E\u0436\u043D\u043E \u043D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u0444\u0438\u0437\u0438\u043A\u0443, \u0443\u0433\u043E\u043B \u0440\u0443\u043B\u044F, \u0441\u0446\u0435\u043F\u043B\u0435\u043D\u0438\u0435, \u043A\u043E\u0440\u043E\u0431\u043A\u0443 \u0438 \u0441\u0438\u043B\u043E\u0432\u0443\u044E \u043E\u0442\u0434\u0430\u0447\u0443.": ["The separate version lets you tune the physics, wheel rotation, clutch, gearbox and force feedback.", "In der separaten Version kannst du Physik, Lenkwinkel, Kupplung, Getriebe und Force Feedback einstellen.", "Dans la version d\xE9di\xE9e, tu peux r\xE9gler la physique, la rotation du volant, l\u2019embrayage, la bo\xEEte et le retour de force.", "En la versi\xF3n independiente puedes ajustar la f\xEDsica, el giro del volante, el embrague, el cambio y la respuesta de fuerza.", "Na vers\xE3o separada, voc\xEA pode ajustar a f\xEDsica, a rota\xE7\xE3o do volante, a embreagem, o c\xE2mbio e o retorno de for\xE7a.", "\u062A\u062A\u064A\u062D \u0644\u0643 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u0646\u0641\u0635\u0644\u0629 \u0636\u0628\u0637 \u0627\u0644\u0641\u064A\u0632\u064A\u0627\u0621 \u0648\u0632\u0627\u0648\u064A\u0629 \u062F\u0648\u0631\u0627\u0646 \u0627\u0644\u0645\u0642\u0648\u062F \u0648\u0627\u0644\u0642\u0627\u0628\u0636 \u0648\u0646\u0627\u0642\u0644 \u0627\u0644\u062D\u0631\u0643\u0629 \u0648\u0631\u062F \u0627\u0644\u0641\u0639\u0644 \u0628\u0627\u0644\u0642\u0648\u0629.", "\u5225\u30D0\u30FC\u30B8\u30E7\u30F3\u3067\u306F\u3001\u7269\u7406\u6319\u52D5\u3001\u30CF\u30F3\u30C9\u30EB\u306E\u56DE\u8EE2\u89D2\u3001\u30AF\u30E9\u30C3\u30C1\u3001\u30AE\u30A2\u3001\u30D5\u30A9\u30FC\u30B9\u30D5\u30A3\u30FC\u30C9\u30D0\u30C3\u30AF\u3092\u8ABF\u6574\u3067\u304D\u307E\u3059\u3002", "\u5728\u72EC\u7ACB\u7248\u672C\u4E2D\uFF0C\u4F60\u53EF\u4EE5\u8C03\u6574\u7269\u7406\u53C2\u6570\u3001\u65B9\u5411\u76D8\u8F6C\u89D2\u3001\u79BB\u5408\u5668\u3001\u53D8\u901F\u7BB1\u548C\u529B\u53CD\u9988\u3002"], "\u041F\u0435\u0440\u0435\u0445\u043E\u0434 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442 \u0442\u0435\u043A\u0443\u0449\u0438\u0439 \u0437\u0430\u0435\u0437\u0434. \u0420\u0435\u0436\u0438\u043C \u0438 \u043A\u043E\u0434 \u0442\u0440\u0430\u0441\u0441\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F.": ["Switching will end this run. Your mode and course code will be kept.", "Der Wechsel beendet die aktuelle Fahrt. Modus und Streckencode bleiben erhalten.", "Changer de version mettra fin \xE0 la course. Le mode et le code du parcours seront conserv\xE9s.", "El cambio terminar\xE1 la carrera actual. Se conservar\xE1n el modo y el c\xF3digo del circuito.", "A troca encerrar\xE1 a corrida atual. O modo e o c\xF3digo da pista ser\xE3o mantidos.", "\u0633\u064A\u0624\u062F\u064A \u0627\u0644\u0627\u0646\u062A\u0642\u0627\u0644 \u0625\u0644\u0649 \u0625\u0646\u0647\u0627\u0621 \u0627\u0644\u0633\u0628\u0627\u0642 \u0627\u0644\u062D\u0627\u0644\u064A \u0645\u0639 \u0627\u0644\u0627\u062D\u062A\u0641\u0627\u0638 \u0628\u0627\u0644\u0648\u0636\u0639 \u0648\u0631\u0645\u0632 \u0627\u0644\u0645\u0633\u0627\u0631.", "\u5207\u308A\u66FF\u3048\u308B\u3068\u73FE\u5728\u306E\u8D70\u884C\u306F\u7D42\u4E86\u3057\u307E\u3059\u3002\u30E2\u30FC\u30C9\u3068\u30B3\u30FC\u30B9\u30B3\u30FC\u30C9\u306F\u5F15\u304D\u7D99\u304C\u308C\u307E\u3059\u3002", "\u5207\u6362\u5C06\u7ED3\u675F\u672C\u6B21\u6BD4\u8D5B\u3002\u6A21\u5F0F\u548C\u8D5B\u9053\u4EE3\u7801\u4F1A\u4FDD\u7559\u3002"], "\u041D\u0430\u0436\u043C\u0438 \u0433\u0430\u0437": ["Press the accelerator", "Gib Gas", "Acc\xE9l\xE8re", "Pisa el acelerador", "Acelere", "\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u062F\u0648\u0627\u0633\u0629 \u0627\u0644\u0648\u0642\u0648\u062F", "\u30A2\u30AF\u30BB\u30EB\u3092\u8E0F\u3093\u3067\u304F\u3060\u3055\u3044", "\u8BF7\u8E29\u6CB9\u95E8"], "\u041E\u0442\u043F\u0443\u0441\u0442\u0438 \u043F\u0435\u0434\u0430\u043B\u0438": ["Release the pedals", "Lass die Pedale los", "Rel\xE2che les p\xE9dales", "Suelta los pedales", "Solte os pedais", "\u0627\u0631\u0641\u0639 \u0642\u062F\u0645\u064A\u0643 \u0639\u0646 \u0627\u0644\u062F\u0648\u0627\u0633\u0627\u062A", "\u30DA\u30C0\u30EB\u3092\u96E2\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u677E\u5F00\u8E0F\u677F"], "\u0413\u0430\u0437": ["Throttle", "Gas", "Acc\xE9l\xE9rateur", "Acelerador", "Acelerador", "\u0627\u0644\u0648\u0642\u0648\u062F", "\u30A2\u30AF\u30BB\u30EB", "\u6CB9\u95E8"], "\u0422\u043E\u0440\u043C\u043E\u0437": ["Brake", "Bremse", "Frein", "Freno", "Freio", "\u0627\u0644\u0641\u0631\u0627\u0645\u0644", "\u30D6\u30EC\u30FC\u30AD", "\u5239\u8F66"], "\u0417\u0430\u043A\u0440\u044B\u0442\u044C": ["Close", "Schlie\xDFen", "Fermer", "Cerrar", "Fechar", "\u0625\u063A\u0644\u0627\u0642", "\u9589\u3058\u308B", "\u5173\u95ED"], "\u041D\u0430\u0437\u0430\u0434": ["Back", "Zur\xFCck", "Retour", "Volver", "Voltar", "\u0631\u062C\u0648\u0639", "\u623B\u308B", "\u8FD4\u56DE"], "\u041A\u043D\u043E\u043F\u043A\u0438 \u043D\u0430 \u0440\u0443\u043B\u0435": ["Wheel buttons", "Lenkradtasten", "Touches du volant", "Botones del volante", "Bot\xF5es do volante", "\u0623\u0632\u0631\u0627\u0631 \u0627\u0644\u0645\u0642\u0648\u062F", "\u30CF\u30F3\u30C9\u30EB\u306E\u30DC\u30BF\u30F3", "\u65B9\u5411\u76D8\u6309\u952E"], "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0440\u0443\u043B\u044F": ["Wheel settings", "Lenkradeinstellungen", "R\xE9glages du volant", "Ajustes del volante", "Ajustes do volante", "\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0645\u0642\u0648\u062F", "\u30CF\u30F3\u30C9\u30EB\u8A2D\u5B9A", "\u65B9\u5411\u76D8\u8BBE\u7F6E"], "\u0412\u044B\u0431\u0440\u0430\u0442\u044C": ["Select", "Ausw\xE4hlen", "Choisir", "Elegir", "Selecionar", "\u0627\u062E\u062A\u064A\u0627\u0631", "\u9078\u629E", "\u9009\u62E9"], "\u041E\u0442\u043F\u0443\u0441\u043A\u0430\u0439 \u043A\u043D\u043E\u043F\u043A\u0438 \u043F\u043E\u0441\u043B\u0435 \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u043D\u0430\u0436\u0430\u0442\u0438\u044F": ["Release each button after pressing it", "Lass jede Taste nach dem Dr\xFCcken los", "Rel\xE2che chaque touche apr\xE8s l\u2019appui", "Suelta cada bot\xF3n despu\xE9s de pulsarlo", "Solte cada bot\xE3o ap\xF3s pression\xE1-lo", "\u0627\u062A\u0631\u0643 \u0643\u0644 \u0632\u0631 \u0628\u0639\u062F \u0627\u0644\u0636\u063A\u0637 \u0639\u0644\u064A\u0647", "\u62BC\u3059\u305F\u3073\u306B\u30DC\u30BF\u30F3\u3092\u96E2\u3057\u3066\u304F\u3060\u3055\u3044", "\u6BCF\u6B21\u6309\u4E0B\u540E\u8BF7\u677E\u5F00\u6309\u952E"], "\u041F\u043E\u0432\u0435\u0440\u043D\u0438 \u0440\u0443\u043B\u044C \u0434\u043E \u0443\u043F\u043E\u0440\u0430 \u0432\u043B\u0435\u0432\u043E": ["Turn the wheel fully left", "Lenke ganz nach links", "Tourne le volant \xE0 fond \xE0 gauche", "Gira el volante a tope a la izquierda", "Gire o volante todo para a esquerda", "\u0623\u062F\u0631 \u0627\u0644\u0645\u0642\u0648\u062F \u0644\u0623\u0642\u0635\u0649 \u0627\u0644\u064A\u0633\u0627\u0631", "\u30CF\u30F3\u30C9\u30EB\u3092\u5DE6\u3044\u3063\u3071\u3044\u306B\u56DE\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u5C06\u65B9\u5411\u76D8\u5411\u5DE6\u6253\u6EE1"], "\u041D\u0430\u0436\u043C\u0438 \u0433\u0430\u0437 \u0434\u043E \u0443\u043F\u043E\u0440\u0430": ["Press the accelerator all the way down", "Tritt das Gaspedal ganz durch", "Enfonce l\u2019acc\xE9l\xE9rateur \xE0 fond", "Pisa el acelerador a fondo", "Pise fundo no acelerador", "\u0627\u0636\u063A\u0637 \u062F\u0648\u0627\u0633\u0629 \u0627\u0644\u0648\u0642\u0648\u062F \u0628\u0627\u0644\u0643\u0627\u0645\u0644", "\u30A2\u30AF\u30BB\u30EB\u3092\u5965\u307E\u3067\u8E0F\u3093\u3067\u304F\u3060\u3055\u3044", "\u8BF7\u5C06\u6CB9\u95E8\u8E29\u5230\u5E95"], "\u041D\u0430\u0436\u043C\u0438 \u0442\u043E\u0440\u043C\u043E\u0437 \u0434\u043E \u0443\u043F\u043E\u0440\u0430": ["Press the brake all the way down", "Tritt das Bremspedal ganz durch", "Enfonce le frein \xE0 fond", "Pisa el freno a fondo", "Pise fundo no freio", "\u0627\u0636\u063A\u0637 \u062F\u0648\u0627\u0633\u0629 \u0627\u0644\u0641\u0631\u0627\u0645\u0644 \u0628\u0627\u0644\u0643\u0627\u0645\u0644", "\u30D6\u30EC\u30FC\u30AD\u3092\u5965\u307E\u3067\u8E0F\u3093\u3067\u304F\u3060\u3055\u3044", "\u8BF7\u5C06\u5239\u8F66\u8E29\u5230\u5E95"], "\u041F\u0440\u043E\u0432\u0435\u0440\u044C \u0440\u0443\u043B\u044C \u0438 \u043F\u0435\u0434\u0430\u043B\u0438 \u043F\u043E \u0448\u043A\u0430\u043B\u0430\u043C": ["Check the wheel and pedal gauges", "Pr\xFCfe die Anzeigen f\xFCr Lenkrad und Pedale", "V\xE9rifie les jauges du volant et des p\xE9dales", "Comprueba los indicadores del volante y los pedales", "Confira os indicadores do volante e dos pedais", "\u062A\u062D\u0642\u0642 \u0645\u0646 \u0645\u0624\u0634\u0631\u0627\u062A \u0627\u0644\u0645\u0642\u0648\u062F \u0648\u0627\u0644\u062F\u0648\u0627\u0633\u0627\u062A", "\u30E1\u30FC\u30BF\u30FC\u3067\u30CF\u30F3\u30C9\u30EB\u3068\u30DA\u30C0\u30EB\u306E\u52D5\u4F5C\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u67E5\u770B\u4EEA\u8868\uFF0C\u68C0\u67E5\u65B9\u5411\u76D8\u548C\u8E0F\u677F"], "\u041D\u0430\u0436\u043C\u0438 \u043A\u043D\u043E\u043F\u043A\u0443 \u043F\u043E\u0432\u044B\u0448\u0435\u043D\u0438\u044F \u043F\u0435\u0440\u0435\u0434\u0430\u0447\u0438": ["Press the shift-up button", "Dr\xFCcke die Taste zum Hochschalten", "Appuie sur la touche pour monter un rapport", "Pulsa el bot\xF3n para subir de marcha", "Pressione o bot\xE3o para subir a marcha", "\u0627\u0636\u063A\u0637 \u0632\u0631 \u0631\u0641\u0639 \u0627\u0644\u063A\u064A\u0627\u0631", "\u30B7\u30D5\u30C8\u30A2\u30C3\u30D7\u306E\u30DC\u30BF\u30F3\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u6309\u5347\u6321\u952E"], "\u041D\u0430\u0436\u043C\u0438 \u043A\u043D\u043E\u043F\u043A\u0443 \u043F\u043E\u043D\u0438\u0436\u0435\u043D\u0438\u044F \u043F\u0435\u0440\u0435\u0434\u0430\u0447\u0438": ["Press the shift-down button", "Dr\xFCcke die Taste zum Herunterschalten", "Appuie sur la touche pour r\xE9trograder", "Pulsa el bot\xF3n para bajar de marcha", "Pressione o bot\xE3o para reduzir a marcha", "\u0627\u0636\u063A\u0637 \u0632\u0631 \u062E\u0641\u0636 \u0627\u0644\u063A\u064A\u0627\u0631", "\u30B7\u30D5\u30C8\u30C0\u30A6\u30F3\u306E\u30DC\u30BF\u30F3\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u6309\u964D\u6321\u952E"], "\u041D\u0430\u0436\u043C\u0438 \u043E\u0434\u043D\u0443 \u043A\u043D\u043E\u043F\u043A\u0443": ["Press one button at a time", "Dr\xFCcke nur eine Taste", "Appuie sur une seule touche", "Pulsa un solo bot\xF3n", "Pressione apenas um bot\xE3o", "\u0627\u0636\u063A\u0637 \u0632\u0631\u064B\u0627 \u0648\u0627\u062D\u062F\u064B\u0627 \u0641\u0642\u0637", "\u30DC\u30BF\u30F3\u30921\u3064\u3060\u3051\u62BC\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u53EA\u6309\u4E00\u4E2A\u6309\u952E"], "\u042D\u0442\u0430 \u043A\u043D\u043E\u043F\u043A\u0430 \u0443\u0436\u0435 \u0437\u0430\u043D\u044F\u0442\u0430": ["Button already assigned", "Taste bereits belegt", "Touche d\xE9j\xE0 attribu\xE9e", "Bot\xF3n ya asignado", "Bot\xE3o j\xE1 atribu\xEDdo", "\u0627\u0644\u0632\u0631 \u0645\u0639\u064A\u0651\u0646 \u0628\u0627\u0644\u0641\u0639\u0644", "\u3053\u306E\u30DC\u30BF\u30F3\u306F\u4F7F\u7528\u4E2D\u3067\u3059", "\u8BE5\u6309\u952E\u5DF2\u88AB\u5360\u7528"], "\u0422\u0435\u043F\u0435\u0440\u044C \u043F\u043E\u0432\u0435\u0440\u043D\u0438 \u0434\u043E \u0443\u043F\u043E\u0440\u0430 \u0432\u043F\u0440\u0430\u0432\u043E": ["Now turn fully right", "Lenke jetzt ganz nach rechts", "Tourne maintenant \xE0 fond \xE0 droite", "Ahora gira a tope a la derecha", "Agora gire tudo para a direita", "\u0627\u0644\u0622\u0646 \u0623\u062F\u0631 \u0627\u0644\u0645\u0642\u0648\u062F \u0644\u0623\u0642\u0635\u0649 \u0627\u0644\u064A\u0645\u064A\u0646", "\u6B21\u306B\u53F3\u3044\u3063\u3071\u3044\u306B\u56DE\u3057\u3066\u304F\u3060\u3055\u3044", "\u73B0\u5728\u8BF7\u5411\u53F3\u6253\u6EE1"], "\u0412\u0435\u0440\u043D\u0438 \u0440\u0443\u043B\u044C \u0432 \u0446\u0435\u043D\u0442\u0440": ["Center the wheel again", "Stelle das Lenkrad wieder gerade", "Ram\xE8ne le volant au centre", "Vuelve a centrar el volante", "Centralize o volante novamente", "\u0623\u0639\u062F \u0627\u0644\u0645\u0642\u0648\u062F \u0625\u0644\u0649 \u0627\u0644\u0645\u0646\u062A\u0635\u0641", "\u30CF\u30F3\u30C9\u30EB\u3092\u4E2D\u592E\u306B\u623B\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u5C06\u65B9\u5411\u76D8\u56DE\u6B63"], "\u041F\u043E\u0432\u0435\u0440\u043D\u0438 \u0440\u0443\u043B\u044C \u0434\u043E \u0443\u043F\u043E\u0440\u0430 \u0432\u043F\u0440\u0430\u0432\u043E": ["Turn the wheel fully right", "Lenke ganz nach rechts", "Tourne le volant \xE0 fond \xE0 droite", "Gira el volante a tope a la derecha", "Gire o volante todo para a direita", "\u0623\u062F\u0631 \u0627\u0644\u0645\u0642\u0648\u062F \u0644\u0623\u0642\u0635\u0649 \u0627\u0644\u064A\u0645\u064A\u0646", "\u30CF\u30F3\u30C9\u30EB\u3092\u53F3\u3044\u3063\u3071\u3044\u306B\u56DE\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u5C06\u65B9\u5411\u76D8\u5411\u53F3\u6253\u6EE1"], "\u041E\u0442\u043F\u0443\u0441\u0442\u0438 \u0433\u0430\u0437": ["Release the accelerator", "Geh vom Gas", "Rel\xE2che l\u2019acc\xE9l\xE9rateur", "Suelta el acelerador", "Solte o acelerador", "\u0627\u0631\u0641\u0639 \u0642\u062F\u0645\u0643 \u0639\u0646 \u062F\u0648\u0627\u0633\u0629 \u0627\u0644\u0648\u0642\u0648\u062F", "\u30A2\u30AF\u30BB\u30EB\u3092\u96E2\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u677E\u5F00\u6CB9\u95E8"], "\u041E\u0442\u043F\u0443\u0441\u0442\u0438 \u0442\u043E\u0440\u043C\u043E\u0437": ["Release the brake", "Lass die Bremse los", "Rel\xE2che le frein", "Suelta el freno", "Solte o freio", "\u0627\u0631\u0641\u0639 \u0642\u062F\u0645\u0643 \u0639\u0646 \u062F\u0648\u0627\u0633\u0629 \u0627\u0644\u0641\u0631\u0627\u0645\u0644", "\u30D6\u30EC\u30FC\u30AD\u3092\u96E2\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u677E\u5F00\u5239\u8F66"], "\u041E\u0442\u043A\u0440\u043E\u0439 \u0438\u0433\u0440\u0443 \u0432 Chrome \u0438\u043B\u0438 Edge \u0438 \u0440\u0430\u0437\u0440\u0435\u0448\u0438 \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u043C": ["Open the game in Chrome or Edge and allow device access", "\xD6ffne das Spiel in Chrome oder Edge und erlaube den Ger\xE4tezugriff", "Ouvre le jeu dans Chrome ou Edge et autorise l\u2019acc\xE8s aux appareils", "Abre el juego en Chrome o Edge y permite el acceso a los dispositivos", "Abra o jogo no Chrome ou Edge e permita o acesso aos dispositivos", "\u0627\u0641\u062A\u062D \u0627\u0644\u0644\u0639\u0628\u0629 \u0641\u064A Chrome \u0623\u0648 Edge \u0648\u0627\u0633\u0645\u062D \u0628\u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0627\u0644\u0623\u062C\u0647\u0632\u0629", "Chrome \u304B Edge \u3067\u30B2\u30FC\u30E0\u3092\u958B\u304D\u3001\u30C7\u30D0\u30A4\u30B9\u3078\u306E\u30A2\u30AF\u30BB\u30B9\u3092\u8A31\u53EF\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u7528 Chrome \u6216 Edge \u6253\u5F00\u6E38\u620F\u5E76\u5141\u8BB8\u8BBF\u95EE\u8BBE\u5907"], "\u041D\u0430\u0436\u043C\u0438 \u043B\u044E\u0431\u0443\u044E \u043A\u043D\u043E\u043F\u043A\u0443 \u043D\u0430 \u0440\u0443\u043B\u0435": ["Press any button on the wheel", "Dr\xFCcke eine beliebige Lenkradtaste", "Appuie sur une touche du volant", "Pulsa cualquier bot\xF3n del volante", "Pressione qualquer bot\xE3o do volante", "\u0627\u0636\u063A\u0637 \u0623\u064A \u0632\u0631 \u0639\u0644\u0649 \u0627\u0644\u0645\u0642\u0648\u062F", "\u30CF\u30F3\u30C9\u30EB\u306E\u30DC\u30BF\u30F3\u3092\u3069\u308C\u304B\u62BC\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u6309\u65B9\u5411\u76D8\u4E0A\u7684\u4EFB\u610F\u6309\u952E"], "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438 \u0440\u0443\u043B\u044C \u0438 \u043F\u0435\u0434\u0430\u043B\u0438": ["Connect your wheel and pedals", "Schlie\xDFe Lenkrad und Pedale an", "Branche le volant et les p\xE9dales", "Conecta el volante y los pedales", "Conecte o volante e os pedais", "\u0648\u0635\u0651\u0644 \u0627\u0644\u0645\u0642\u0648\u062F \u0648\u0627\u0644\u062F\u0648\u0627\u0633\u0627\u062A", "\u30CF\u30F3\u30C9\u30EB\u3068\u30DA\u30C0\u30EB\u3092\u63A5\u7D9A\u3057\u3066\u304F\u3060\u3055\u3044", "\u8BF7\u8FDE\u63A5\u65B9\u5411\u76D8\u548C\u8E0F\u677F"] };
+        function wheelText(key, ...numbers) {
+          const column = ["en", "de", "fr", "es", "pt", "ar", "ja", "zh"].indexOf(langCode());
+          const text = wheelPhrases[key]?.[column] ?? tr(key, ...numbers);
+          return text.replace(/\{(\d+)\}/g, (_, i) => String(numbers[i]));
+        }
+        const io = makeSimpleInputs();
+        let sig = io.poll(), selected = !!(launch && window.normalWheelSelected && sig.active), sim = false, waiting = true, previous = 0;
+        const d = document.createElement("dialog");
+        d.id = "swPanel";
+        d.setAttribute("aria-labelledby", "swTitle");
+        d.innerHTML = `
+ <div class="swTop"><b>\u221234\xB0</b><span id="swMode"></span><button aria-label="\u0417\u0430\u043A\u0440\u044B\u0442\u044C" id="swClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+ <h2 id="swTitle"></h2>
+ <div id="swAdvanced" hidden>
+   <p data-sw="\u0412 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E\u0439 \u0432\u0435\u0440\u0441\u0438\u0438 \u043C\u043E\u0436\u043D\u043E \u043D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u0444\u0438\u0437\u0438\u043A\u0443, \u0443\u0433\u043E\u043B \u0440\u0443\u043B\u044F, \u0441\u0446\u0435\u043F\u043B\u0435\u043D\u0438\u0435, \u043A\u043E\u0440\u043E\u0431\u043A\u0443 \u0438 \u0441\u0438\u043B\u043E\u0432\u0443\u044E \u043E\u0442\u0434\u0430\u0447\u0443."></p>
+   <p class="swCaution" id="swWarn" data-sw="\u041F\u0435\u0440\u0435\u0445\u043E\u0434 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442 \u0442\u0435\u043A\u0443\u0449\u0438\u0439 \u0437\u0430\u0435\u0437\u0434. \u0420\u0435\u0436\u0438\u043C \u0438 \u043A\u043E\u0434 \u0442\u0440\u0430\u0441\u0441\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F."></p>
+   <div class="swButtons"><button id="swBack" data-sw="\u041D\u0430\u0437\u0430\u0434"></button><a id="swLink" data-sw="\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u0438\u043C\u0443\u043B\u044F\u0446\u0438\u044E"></a></div>
+ </div>
+ <div id="swNormal">
+ <div id="swDevice"></div>
+ <div class="swMeters">
+   <div id="swRim" class="swMeter"><div class="swLabel"><span data-sw="\u0420\u0443\u043B\u044C"></span><b id="swDegrees">0\xB0</b></div>
+     <svg viewBox="0 0 148 105" id="swWheel" aria-hidden="true">
+       <path d="M20 53a54 54 0 0 1 108 0" fill="none" stroke="#64717e" stroke-dasharray="1 6" stroke-width="4"/>
+       <g id="swSpin" fill="none" stroke="#e0e6ea" stroke-linejoin="round">
+        <circle cx="74" cy="53" r="42" stroke-width="8"/>
+        <path d="M34 46 63 48 69 57 70 94H78L79 57 85 48 114 46" stroke-width="4"/>
+        <circle cx="74" cy="52" r="11" fill="#19222b" stroke-width="3"/>
+        <path d="M68 11H80" stroke="#ff745e" stroke-width="9"/>
+       </g>
+     </svg>
+   </div>
+   ${["\u0413\u0430\u0437", "\u0422\u043E\u0440\u043C\u043E\u0437"].map((label2, i) => '<div class="swMeter" id="swMeter' + i + '"><div class="swLabel"><span data-sw="' + label2 + '"></span><b id="swNum' + i + '">0%</b></div><div class="swTrack"><i id="swBar' + i + '"></i></div></div>').join("")}
+ </div>
+ <div class="swGuide" aria-live="polite"><div id="swStep"></div><strong id="swHint"></strong></div>
+ <p class="swNote" data-sw="\u0412 \u0434\u0440\u0430\u0439\u0432\u0435\u0440\u0435 \u043F\u043E\u0441\u0442\u0430\u0432\u044C 360\xB0 \u043E\u0442 \u0443\u043F\u043E\u0440\u0430 \u0434\u043E \u0443\u043F\u043E\u0440\u0430. \u041F\u043E\u043C\u043E\u0449\u044C \u0432 \u043F\u043E\u0432\u043E\u0440\u043E\u0442\u0430\u0445 \u043A\u0430\u043A \u043D\u0430 \u043A\u043B\u0430\u0432\u0438\u0430\u0442\u0443\u0440\u0435."></p>
+ <div id="swGears" hidden>
+   <div class="swLabel"><span data-sw="\u041F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u043F\u0435\u0440\u0435\u0434\u0430\u0447"></span><button type="button" id="swAuto" data-sw="\u0410\u0432\u0442\u043E\u043C\u0430\u0442"></button></div>
+   <div class="swAssign">
+    <button id="swUp" type="button"><small data-sw="\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0432\u044B\u0448\u0435"></small><b></b></button>
+    <button id="swDown" type="button"><small data-sw="\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043D\u0438\u0436\u0435"></small><b></b></button>
+   </div>
+ </div>
+ <div class="swButtons"><button id="swOther"></button><button id="swOff" data-sw="\u0411\u0435\u0437 \u0440\u0443\u043B\u044F"></button><button id="swGo"></button></div>
+ </div>`;
+        document.body.append(d);
+        const go = get("swGo"), other = get("swOther"), label = (id, t) => {
+          const el = get(id);
+          if (el.textContent !== t) el.textContent = t;
+        };
+        const meter = [get("swRim"), get("swMeter0"), get("swMeter1")];
+        const ready = () => selected && sig.connected && sig.step === -1;
+        const pair = () => sig.up !== null && sig.down !== null;
+        const caps = () => selected && pair() ? ["#" + sig.up, "#" + sig.down] : null;
+        const guard = () => {
+          waiting = true;
+          readyGas = false;
+        };
+        function status() {
+          get("swActive").hidden = !selected;
+          get("swOpen").setAttribute("aria-pressed", String(selected));
+          if (selected) label("swActive", wheelText(sig.connected ? "\u041E\u0431\u044B\u0447\u043D\u044B\u0439 \xB7 360\xB0" : "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438"));
+        }
+        function labels() {
+          for (const root of [area2, d]) for (const el of root.querySelectorAll("[data-sw]")) el.textContent = wheelText(el.dataset.sw);
+          get("swClose").setAttribute("aria-label", wheelText("\u0417\u0430\u043A\u0440\u044B\u0442\u044C"));
+          status();
+        }
+        function paint() {
+          const i = sig.step, learning = i >= 0 && i < 3, device = sig.device;
+          const connected = sig.available && (!sig.active || i !== -1 || sig.connected);
+          label("swDevice", connected ? device || wheelText("\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043E") : wheelText("\u0420\u0443\u043B\u044C \u043D\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0451\u043D"));
+          get("swDevice").classList.toggle("ok", connected);
+          label("swDegrees", (Math.round(sig.steer * 180) || 0) + "\xB0");
+          get("swSpin").style.transform = "rotate(" + sig.steer * 180 + "deg)";
+          for (const [j, v] of [sig.throttle, sig.brake].entries()) {
+            label("swNum" + j, Math.round(v * 100) + "%");
+            get("swBar" + j).style.transform = "scaleY(" + v + ")";
+          }
+          for (const [j, el] of meter.entries()) el.classList.toggle("now", j === i);
+          const partial = sig.up === null !== (sig.down === null), editing = i === 3;
+          label("swMode", wheelText(pair() ? "\u041A\u043D\u043E\u043F\u043A\u0438 \u043D\u0430 \u0440\u0443\u043B\u0435" : "\u0410\u0432\u0442\u043E\u043C\u0430\u0442"));
+          label("swStep", !sig.available ? wheelText("\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435") : learning ? wheelText("\u0428\u0430\u0433 {0} \u0438\u0437 3", i + 1) : wheelText(editing ? "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430" : "\u041F\u0435\u0440\u0435\u0434 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u043E\u0439"));
+          const hint = partial && !sig.binding && sig.connected ? "\u041D\u0430\u0437\u043D\u0430\u0447\u044C \u043E\u0431\u0435 \u043A\u043D\u043E\u043F\u043A\u0438 \u0438\u043B\u0438 \u0432\u044B\u0431\u0435\u0440\u0438 \u0430\u0432\u0442\u043E\u043C\u0430\u0442" : sig.hint || "\u041F\u043E\u0441\u0442\u0430\u0432\u044C \u0440\u0443\u043B\u044C \u043F\u043E \u0446\u0435\u043D\u0442\u0440\u0443 \u0438 \u043E\u0442\u043F\u0443\u0441\u0442\u0438 \u043F\u0435\u0434\u0430\u043B\u0438";
+          label("swHint", wheelText(hint));
+          label("swGo", wheelText(learning ? "\u041D\u0430\u0447\u0430\u0442\u044C \u0437\u0430\u043D\u043E\u0432\u043E" : editing ? "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C" : "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u0437\u0430 3 \u0448\u0430\u0433\u0430"));
+          go.disabled = !sig.available || editing && (!sig.connected || partial || !!sig.binding);
+          other.hidden = i < 0;
+          label("swOther", wheelText(editing ? "\u041F\u0435\u0440\u0435\u043D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C" : "\u041E\u0442\u043C\u0435\u043D\u0430"));
+          get("swOff").hidden = !selected;
+          get("swGears").hidden = !editing;
+          if (!editing) return;
+          get("swAuto").setAttribute("aria-pressed", String(!sig.binding && !pair() && !partial));
+          for (const [id, n, value] of [["swUp", 1, sig.up], ["swDown", -1, sig.down]]) {
+            const el = get(id), b = el.querySelector("b"), armed = sig.binding === n;
+            el.disabled = !sig.connected;
+            el.setAttribute("aria-pressed", String(armed));
+            const text = armed ? wheelText("\u041D\u0430\u0436\u043C\u0438 \u043A\u043D\u043E\u043F\u043A\u0443\u2026") : value == null ? wheelText("\u041D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C") : wheelText("\u041A\u043D\u043E\u043F\u043A\u0430 {0}", value);
+            if (b.textContent !== text) b.textContent = text;
+          }
+        }
+        function open(advanced = false) {
+          if (d.open || driverDesk?.open || movie.blocked || window.pioneer.open) return;
+          clearKeys();
+          hideQualityTip();
+          desktopPad.cancel();
+          gearKeys?.cancel();
+          io.cancel();
+          sig = io.poll();
+          sim = advanced;
+          get("swNormal").hidden = sim;
+          get("swAdvanced").hidden = !sim;
+          label("swTitle", wheelText(sim ? "\u0421\u0438\u043C\u0443\u043B\u044F\u0446\u0438\u044F" : "\u041E\u0431\u044B\u0447\u043D\u044B\u0439 \u0440\u0443\u043B\u044C"));
+          if (sim) {
+            label("swMode", wheelText("\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0440\u0443\u043B\u044F"));
+            const url = new URL("wheel-beta.html", location.href);
+            url.search = location.search;
+            url.searchParams.set("setup", "1");
+            url.hash = endless ? "rally=" + rallyCode : "sprint";
+            get("swLink").href = url.href;
+            get("swWarn").hidden = returnMode !== "run";
+          } else {
+            if (sig.active && sig.connected) io.edit();
+            sig = io.poll();
+            paint();
+          }
+          d.showModal();
+          d.scrollTop = 0;
+          get("swClose").focus({ preventScroll: true });
+        }
+        function close() {
+          guard();
+          io.cancel();
+          sig = io.poll();
+          status();
+          d.close();
+          clearKeys();
+          dirty = true;
+          waitForTriggers = true;
+        }
+        function select(active, gear) {
+          selected = window.normalWheelSelected = active;
+          desktopPad.wheel(active);
+          setTransmission(active ? gear : null);
+          guard();
+          status();
+        }
+        function redraw() {
+          sig = io.poll();
+          paint();
+        }
+        go.onclick = () => {
+          if (sig.step !== 3) {
+            io.begin();
+            redraw();
+            return;
+          }
+          if (!io.save()) {
+            redraw();
+            return;
+          }
+          close();
+          select(true, pair());
+        };
+        other.onclick = () => {
+          if (sig.step === 3) io.begin();
+          else {
+            io.cancel();
+            if (io.poll().connected) io.edit();
+          }
+          redraw();
+        };
+        get("swOff").onclick = () => {
+          close();
+          get("padMethods").querySelector("[value=keyboard]").click();
+        };
+        get("swAuto").onclick = () => {
+          io.clearBindings();
+          redraw();
+        };
+        for (const [id, n] of [["swUp", 1], ["swDown", -1]]) get(id).onclick = () => {
+          io.bind(sig.binding === n ? 0 : n);
+          redraw();
+        };
+        get("swOpen").onclick = () => open();
+        get("swSim").onclick = () => open(true);
+        get("swBack").onclick = get("swClose").onclick = close;
+        get("swLink").onclick = (e) => {
+          if (movie.active) {
+            e.preventDefault();
+            get("swWarn").hidden = false;
+            label("swWarn", wheelText("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0438 \u0437\u0430\u043F\u0438\u0441\u044C \u043A\u043B\u0430\u0432\u0438\u0448\u0435\u0439 V"));
+          }
+        };
+        d.oncancel = (e) => {
+          e.preventDefault();
+          close();
+        };
+        get("padMethods").addEventListener("click", (e) => {
+          if (selected && e.target.closest("button")) select(false);
+        }, true);
+        function update() {
+          if (!selected && !d.open) return;
+          if (d.open && sim) return;
+          const was = sig.connected;
+          sig = io.poll();
+          if (d.open) {
+            if (!was && sig.connected && sig.active && sig.step === -1 && io.edit()) sig = io.poll();
+            paint();
+            return;
+          }
+          if (was !== sig.connected) status();
+          if (selected && !sig.connected) {
+            guard();
+            if (mode === "run") {
+              pause();
+              open();
+            }
+          }
+        }
+        function read() {
+          if (!selected) return null;
+          const empty = { steer: 0, digital: false, throttle: 0, brake: 0, handbrake: 0, assist: assisted };
+          if (!ready() || mode !== "run" || document.hidden) return empty;
+          if (waiting && sig.throttle <= 0.04 && sig.brake <= 0.04) {
+            waiting = false;
+            dirty = true;
+          }
+          if (atGrid && previous !== sig.steer) dirty = true;
+          previous = sig.steer;
+          if (sig.shift && !waiting && manualShift) askShift(sig.shift);
+          return {
+            steer: sig.steer,
+            throttle: waiting ? 0 : sig.throttle,
+            brake: waiting ? 0 : sig.brake,
+            assist: assisted,
+            digital: false,
+            handbrake: +keys.has("Space"),
+            wheelRange: 360,
+            rimSteer: sig.steer
+          };
+        }
+        simple = { prompt: wheelText, enabled: () => selected, blocked: () => waiting, steer: () => ready() ? sig.steer : 0, open, read, guard, update, caps, labels };
+        labels();
+        if (selected) select(true, window.normalWheelManual ?? pair());
+        return simple;
       }, inputState = function() {
+        simple?.update();
         if (window.pioneer.open || driverDesk?.open || wheelNoticeOpen()) return { steer: 0, throttle: 0, brake: 0, handbrake: 0, assist: assisted };
+        if (simple?.enabled()) return simple.read();
         let a = 0, gas = 0, brake = 0, hand = 0;
         let gp;
         if (desktopPad) {
@@ -63256,7 +63917,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           text = manual ? phoneLayout ? "\u0413\u0430\u0437 \xB7 \u043D\u0430\u0437\u0430\u0434" : "W \xB7 \u043D\u0430\u0437\u0430\u0434" : handheld ? "\u0413\u0430\u0437 \xB7 \u0432\u043F\u0435\u0440\u0451\u0434" : "W \xB7 \u0432\u043F\u0435\u0440\u0451\u0434";
         } else if (gear === 0 && manual) {
           label = "\u041D\u0435\u0439\u0442\u0440\u0430\u043B\u044C";
-          const [up, down] = gearKeys?.shortCaps() ?? ["+", "\u2212"];
+          const [up, down] = simple?.caps() ?? gearKeys?.shortCaps() ?? ["+", "\u2212"];
           text = down + " \u2192 R   \xB7   " + up + " \u2192 1";
         } else if (car.treeNote > 0) {
           label = "\u0423\u0434\u0430\u0440 \u0432 \u0434\u0435\u0440\u0435\u0432\u043E";
@@ -63272,6 +63933,14 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           label = "\u0422\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0430";
         } else if (!assisted) {
           label = "\u0411\u0435\u0437 \u043F\u043E\u043C\u043E\u0449\u0438";
+        }
+        if (simple?.enabled()) {
+          if (atGrid) text = simple.blocked() ? "\u041E\u0442\u043F\u0443\u0441\u0442\u0438 \u043F\u0435\u0434\u0430\u043B\u0438" : "\u041D\u0430\u0436\u043C\u0438 \u0433\u0430\u0437";
+          else if (text === "W \xB7 \u0433\u0430\u0437") text = "\u0423\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0439 \u0433\u0430\u0437";
+          else if (text === "W \xB7 \u043D\u0430\u0437\u0430\u0434") text = "\u0413\u0430\u0437 \xB7 \u043D\u0430\u0437\u0430\u0434";
+          else if (text === "W \xB7 \u0432\u043F\u0435\u0440\u0451\u0434") text = "\u0413\u0430\u0437 \xB7 \u0432\u043F\u0435\u0440\u0451\u0434";
+          else if (text === "S \xB7 \u0437\u0430\u0434\u043D\u0438\u0439 \u0445\u043E\u0434") text = "\u0422\u043E\u0440\u043C\u043E\u0437 \xB7 \u0437\u0430\u0434\u043D\u0438\u0439 \u0445\u043E\u0434";
+          if (atGrid) text = simple.prompt(text);
         }
         get("stateLabel").textContent = tr(label);
         get("stateText").textContent = tr(text);
@@ -63361,6 +64030,13 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         interpolate(current, tracker[2], tracker[3], f);
         interpolate(older, tracker[0], tracker[1], f);
         if (atGrid && isManual() && !exporting) current.gear = older.gear = gridGear;
+        if (!exporting && !car.crashing && car.wakeAge >= 0.62 && simple?.enabled() && mode === "run") {
+          const target = -Math.PI * simple.steer(), delta = target - (current.directRim ? current.angle : rimFromGrip(current.angle));
+          current.angle = target;
+          current.directRim = true;
+          if (current.leftHold > 0) current.leftGrip = driveClamp(current.leftGrip - delta, -1.67, 1.72);
+          if (atGrid) Object.assign(older, current);
+        }
         const full = exporting || mode === "mirrors";
         const rear = full ? "full" : now === null || rearDue(now) ? "lite" : null;
         drawDrive(current, older, rear, exporting);
@@ -63786,77 +64462,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (fraction === revStep) return;
         revStep = fraction;
         revArc.setAttribute("stroke-dashoffset", 100 - fraction);
-      }, wheelNoticeOpen = function() {
-        return !!get("wheelNews")?.open;
-      }, mountWheelNotice = function() {
-        const copy = {
-          ru: ["\u041D\u043E\u0432\u043E\u0435", "\u0420\u0443\u043B\u044C \u0438 \u043F\u0435\u0434\u0430\u043B\u0438", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430", "\u0418\u0433\u0440\u0430 \u043D\u0430 \u0440\u0443\u043B\u0435", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438 \u0440\u0443\u043B\u044C, \u043F\u043E\u0432\u0435\u0440\u043D\u0438 \u0435\u0433\u043E \u0438 \u043D\u0430\u0436\u043C\u0438 \u043D\u0430 \u043F\u0435\u0434\u0430\u043B\u0438 \u043F\u043E \u043E\u0447\u0435\u0440\u0435\u0434\u0438. \u0418\u0433\u0440\u0430 \u043E\u043F\u0440\u0435\u0434\u0435\u043B\u0438\u0442 \u043E\u0441\u0438 \u0438 \u043A\u043D\u043E\u043F\u043A\u0438.", "\u0412\u044B\u0431\u0435\u0440\u0438 \u0443\u0433\u043E\u043B \u043F\u043E\u0432\u043E\u0440\u043E\u0442\u0430, \u043D\u0430\u0441\u0442\u0440\u043E\u0439 \u043A\u043E\u0440\u043E\u0431\u043A\u0443 \u0438 \u0441\u0446\u0435\u043F\u043B\u0435\u043D\u0438\u0435. \u0414\u043B\u044F MOZA R3 \u0435\u0441\u0442\u044C \u0441\u0438\u043B\u043E\u0432\u0430\u044F \u043E\u0442\u0434\u0430\u0447\u0430.", "\u0411\u0435\u0442\u0430 \u0434\u043B\u044F \u041F\u041A \xB7 \u041E\u0431\u0449\u0438\u0439 \u0440\u0435\u0439\u0442\u0438\u043D\u0433 \u043F\u043E \u0436\u0435\u043B\u0430\u043D\u0438\u044E", "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u0440\u0443\u043B\u044C", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C"],
-          en: ["New", "Wheel and pedals", "Connect and configure", "Steering wheel support", "Connect your wheel, turn it and press each pedal in turn. The game detects axes and buttons.", "Set the rotation range, shifter and clutch. Force feedback is available for MOZA R3.", "PC beta \xB7 Optional global ranking", "Set up wheel", "Close"],
-          de: ["Neu", "Lenkrad und Pedale", "Anschlie\xDFen und einrichten", "Fahren mit Lenkrad", "Schlie\xDFe dein Lenkrad an, drehe es und tritt die Pedale nacheinander. Achsen und Tasten werden erkannt.", "Stelle Drehwinkel, Schaltung und Kupplung ein. Force Feedback f\xFCr MOZA R3 ist verf\xFCgbar.", "PC-Beta \xB7 Weltrangliste auf Wunsch", "Lenkrad einrichten", "Schlie\xDFen"],
-          fr: ["Nouveau", "Volant et p\xE9dales", "Connexion et r\xE9glages", "Conduite au volant", "Branche ton volant, tourne-le et appuie sur chaque p\xE9dale \xE0 tour de r\xF4le. Les axes et boutons sont d\xE9tect\xE9s.", "R\xE8gle l\u2019angle, la bo\xEEte et l\u2019embrayage. Retour de force disponible pour MOZA R3.", "B\xEAta PC \xB7 Classement mondial facultatif", "Configurer le volant", "Fermer"],
-          es: ["Nuevo", "Volante y pedales", "Conexi\xF3n y ajustes", "Conducci\xF3n con volante", "Conecta el volante, g\xEDralo y pisa cada pedal por separado. El juego detecta ejes y botones.", "Ajusta el \xE1ngulo, las marchas y el embrague. Hay respuesta de fuerza para MOZA R3.", "Beta para PC \xB7 Clasificaci\xF3n mundial opcional", "Configurar volante", "Cerrar"],
-          pt: ["Novo", "Volante e pedais", "Conex\xE3o e ajustes", "Dirija com volante", "Conecte o volante, gire e pressione cada pedal em sequ\xEAncia. O jogo detecta eixos e bot\xF5es.", "Ajuste a rota\xE7\xE3o, o c\xE2mbio e a embreagem. Retorno de for\xE7a dispon\xEDvel para MOZA R3.", "Beta para PC \xB7 Ranking mundial opcional", "Configurar volante", "Fechar"],
-          ar: ["\u062C\u062F\u064A\u062F", "\u0627\u0644\u0645\u0642\u0648\u062F \u0648\u0627\u0644\u062F\u0648\u0627\u0633\u0627\u062A", "\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0648\u0627\u0644\u0625\u0639\u062F\u0627\u062F", "\u0627\u0644\u0642\u064A\u0627\u062F\u0629 \u0628\u0627\u0644\u0645\u0642\u0648\u062F", "\u0648\u0635\u0651\u0644 \u0627\u0644\u0645\u0642\u0648\u062F \u0648\u0623\u062F\u0631\u0647 \u0648\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0643\u0644 \u062F\u0648\u0627\u0633\u0629 \u0639\u0644\u0649 \u062D\u062F\u0629. \u062A\u062A\u0639\u0631\u0641 \u0627\u0644\u0644\u0639\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u062D\u0627\u0648\u0631 \u0648\u0627\u0644\u0623\u0632\u0631\u0627\u0631.", "\u0627\u0636\u0628\u0637 \u0632\u0627\u0648\u064A\u0629 \u0627\u0644\u062F\u0648\u0631\u0627\u0646 \u0648\u0646\u0627\u0642\u0644 \u0627\u0644\u062D\u0631\u0643\u0629 \u0648\u0627\u0644\u0642\u0627\u0628\u0636. \u062A\u062A\u0648\u0641\u0631 \u0631\u062F\u0648\u062F \u0627\u0644\u0641\u0639\u0644 \u0628\u0627\u0644\u0642\u0648\u0629 \u0644\u0645\u0642\u0648\u062F MOZA R3.", "\u0646\u0633\u062E\u0629 \u062A\u062C\u0631\u064A\u0628\u064A\u0629 \u0644\u0644\u062D\u0627\u0633\u0648\u0628 \xB7 \u062A\u0631\u062A\u064A\u0628 \u0639\u0627\u0644\u0645\u064A \u0627\u062E\u062A\u064A\u0627\u0631\u064A", "\u0625\u0639\u062F\u0627\u062F \u0627\u0644\u0645\u0642\u0648\u062F", "\u0625\u063A\u0644\u0627\u0642"],
-          ja: ["\u65B0\u6A5F\u80FD", "\u30CF\u30F3\u30B3\u30F3\u3068\u30DA\u30C0\u30EB", "\u63A5\u7D9A\u3068\u8A2D\u5B9A", "\u30CF\u30F3\u30B3\u30F3\u3067\u904B\u8EE2", "\u30CF\u30F3\u30B3\u30F3\u3092\u63A5\u7D9A\u3057\u3001\u30CF\u30F3\u30C9\u30EB\u3092\u56DE\u3057\u3066\u304B\u3089\u5404\u30DA\u30C0\u30EB\u3092\u9806\u306B\u8E0F\u3080\u3068\u3001\u8EF8\u3068\u30DC\u30BF\u30F3\u3092\u691C\u51FA\u3057\u307E\u3059\u3002", "\u56DE\u8EE2\u89D2\u5EA6\u3001\u30B7\u30D5\u30C8\u3001\u30AF\u30E9\u30C3\u30C1\u3092\u8A2D\u5B9A\u3067\u304D\u307E\u3059\u3002MOZA R3 \u306F\u30D5\u30A9\u30FC\u30B9\u30D5\u30A3\u30FC\u30C9\u30D0\u30C3\u30AF\u306B\u5BFE\u5FDC\u3057\u3066\u3044\u307E\u3059\u3002", "PC \u30D9\u30FC\u30BF\u7248 \xB7 \u4E16\u754C\u30E9\u30F3\u30AD\u30F3\u30B0\u53C2\u52A0\u306F\u4EFB\u610F", "\u30CF\u30F3\u30B3\u30F3\u3092\u8A2D\u5B9A", "\u9589\u3058\u308B"],
-          zh: ["\u65B0\u529F\u80FD", "\u65B9\u5411\u76D8\u548C\u8E0F\u677F", "\u8FDE\u63A5\u4E0E\u8BBE\u7F6E", "\u4F7F\u7528\u65B9\u5411\u76D8\u9A7E\u9A76", "\u8FDE\u63A5\u5E76\u8F6C\u52A8\u65B9\u5411\u76D8\uFF0C\u4F9D\u6B21\u8E29\u4E0B\u5404\u4E2A\u8E0F\u677F\u3002\u6E38\u620F\u4F1A\u8BC6\u522B\u63A7\u5236\u8F74\u548C\u6309\u952E\u3002", "\u53EF\u8C03\u8282\u8F6C\u5411\u89D2\u5EA6\u3001\u53D8\u901F\u7BB1\u548C\u79BB\u5408\u5668\u3002MOZA R3 \u652F\u6301\u529B\u53CD\u9988\u3002", "\u7535\u8111\u7248\u6D4B\u8BD5\u7248 \xB7 \u53EF\u9009\u62E9\u53C2\u52A0\u5168\u7403\u6392\u540D", "\u8BBE\u7F6E\u65B9\u5411\u76D8", "\u5173\u95ED"]
-        };
-        const glyph = '<svg class="wcIcon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.4"/><path d="M3 13q13-4 26 0M3 15q10 1 11 14m15-14q-10 1-11 14"/><circle cx="16" cy="16" r="2.1"/></svg>';
-        const arrow = '<svg class="wcArrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>';
-        const btn = document.createElement("button"), d = document.createElement("dialog");
-        btn.id = "wheelNotice";
-        btn.type = "button";
-        btn.setAttribute("aria-haspopup", "dialog");
-        btn.setAttribute("aria-controls", "wheelNews");
-        btn.innerHTML = glyph + "<span><strong><span></span><i></i></strong><small></small></span>" + arrow;
-        get("intro").append(btn);
-        d.id = "wheelNews";
-        d.setAttribute("aria-labelledby", "wcHeading");
-        d.innerHTML = "<header>" + glyph + '<span></span><button type="button" class="wcClose" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><h2 id="wcHeading"></h2><p></p><p></p><small></small><a id="wcLaunch"><span></span>' + arrow + "</a>";
-        document.body.append(d);
-        const close = d.querySelector(".wcClose"), link = d.querySelector("a");
-        function update() {
-          const [tag, title, hint, head, a, b, note, cta, x] = copy[langCode()] || copy.en;
-          btn.querySelector("strong span").textContent = title;
-          btn.querySelector("i").hidden = true;
-          btn.querySelector("small").textContent = hint;
-          d.querySelector("header span").textContent = tag + "  /  \u221234\xB0";
-          d.querySelector("h2").textContent = head;
-          const ps = d.querySelectorAll("p");
-          ps[0].textContent = a;
-          ps[1].textContent = b;
-          d.querySelector("small").textContent = note;
-          link.querySelector("span").textContent = cta;
-          close.setAttribute("aria-label", x);
-        }
-        btn.onclick = () => {
-          if (mode !== "ready" || driverDesk?.open || movie.blocked || window.pioneer.open || wheelNoticeOpen()) return;
-          const dest = new URL("wheel-beta.html", location.href);
-          dest.search = location.search;
-          dest.searchParams.set("setup", "1");
-          dest.hash = location.hash;
-          link.href = dest.href;
-          clearKeys();
-          hideQualityTip();
-          waitForTriggers = true;
-          d.showModal();
-        };
-        close.onclick = () => d.close();
-        d.onclose = () => {
-          clearKeys();
-          waitForTriggers = true;
-          btn.blur();
-        };
-        d.onclick = (e) => {
-          if (e.target === d) {
-            const r = d.getBoundingClientRect();
-            if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
-          }
-        };
-        lifetime.signal.addEventListener("abort", () => {
-          d.remove();
-          btn.remove();
-        }, { once: true });
-        return update;
       }, setupDesktop = function() {
         document.body.classList.add("north");
         get("hidehud").setAttribute("aria-pressed", String(showHUD));
@@ -64029,7 +64634,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         homeShift.querySelector("em").hidden = seenShift();
         homeShift.setAttribute("aria-pressed", String(manualShift));
         function shiftCaps() {
-          const keys2 = phoneLayout ? ["+", "\u2212"] : gearKeys.caps();
+          const keys2 = phoneLayout ? ["+", "\u2212"] : simple?.caps() ?? gearKeys.caps();
           gearKeys?.render();
           if (phoneLayout) {
             shiftNames.querySelectorAll("dt")[2].textContent = tr(manualShift ? "\u0417\u0430\u0434\u043D\u0438\u0439 \u0445\u043E\u0434" : "\u0422\u043E\u0440\u043C\u043E\u0437");
@@ -64043,7 +64648,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           resetSelector();
           shiftCaps();
           dirty = true;
-          writePref(shiftPref, manualShift ? "1" : "0");
+          if (simple?.enabled()) window.normalWheelManual = manualShift;
+          else writePref(shiftPref, manualShift ? "1" : "0");
           writePref("shift.seen", "1");
           homeShift.querySelector("em").hidden = true;
           homeShift.setAttribute("aria-pressed", String(manualShift));
@@ -64084,11 +64690,20 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             if (first) offerQualityTip();
           }
         });
-        const showWheelEntry = false;
-        const wheelLabels = showWheelEntry && !phoneLayout && !handheld && !shiftPreview ? mountWheelNotice() : null;
-        if (wheelLabels) driveModes.append(get("wheelNotice"));
+        const keyboardShift = () => readPref(shiftPref, shiftPreview ? "1" : "0") === "1";
+        function wheelTransmission(gear) {
+          manualShift = gear ?? keyboardShift();
+          window.normalWheelManual = gear;
+          resetSelector();
+          shiftCaps();
+          dirty = true;
+          homeShift.setAttribute("aria-pressed", String(manualShift));
+          boxButton.setAttribute("aria-pressed", String(manualShift));
+          if (car && returnMode === "run") refresh();
+        }
+        if (!phoneLayout && !handheld && !shiftPreview) mountWheelChoices(wheelTransmission);
         function translateMenu() {
-          wheelLabels?.();
+          simple?.labels();
           bindLabels();
           shiftCaps();
           driverDesk.labels();
@@ -64144,9 +64759,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       const shiftPreview = document.documentElement.hasAttribute("data-test-shift");
       const shiftPref = shiftPreview ? "manualShift.preview" : "manualShift";
       let manualShift = readPref(shiftPref, shiftPreview ? "1" : "0") === "1";
-      let gridGear = 1, gridSteps = 0, gearKeys;
+      let gridGear = 1, gridSteps = 0, gearKeys, simple;
+      const usingPad = () => !simple?.enabled() && desktopPad?.active;
       const pendingShifts = [];
-      const isManual = () => manualShift && !desktopPad?.active;
+      const isManual = () => manualShift && !usingPad();
       const displayGear = () => atGrid && isManual() ? gridGear : car.gear;
       const shiftKey = (k) => k === "KeyU" ? 1 : k === "KeyJ" ? -1 : 0;
       const sprintMode = !endless;
@@ -64202,6 +64818,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       const motionKeys = ["roadY", "roadPitch", "roadRoll", "poleAge", "polePower", "poleSide", "crashAge", "wakeAge", "crashSpeed", "crashSide", "x", "s", "body", "t", "ht", "headX", "headZ", "seatBack", "headLean", "strikeSide", "strikeUp", "strikeRoll", "strikePitch", "hitHeading", "rough", "distance", "speed", "bodyPitch", "bodyRoll", "roll", "look", "impact", "angle", "gripMotion", "hbReach", "hbLift", "leftGrip", "leftHold", "u", "v", "rpm", "sprayL", "sprayR", "beta", "yawRate", "ax", "az"];
       const put = (o, c) => {
         for (const k of motionKeys) o[k] = c[k];
+        o.directRim = !!c.directRim;
         o.recoverableHit = c.recoverableHit;
         o.lensKmh = c.speed * 3.6;
         o.gear = c.gear;
@@ -64299,7 +64916,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       });
       click("start", () => {
         introGo();
-        readyGas = true;
+        readyGas = !simple?.enabled();
       });
       const repaintRanges = [];
       const resetLean = cameraRange("leanStrength", "lean"), resetImpact = cameraRange("impactStrength", "shake");
@@ -64447,7 +65064,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         if (e.target.tagName === "BUTTON" && (key === "Enter" || key === "Space")) return;
         if (drivingCodes.includes(key) || key === "Escape" || key === "Enter") e.preventDefault();
-        if (e.repeat || desktopPad?.active && drivingCodes.includes(key)) return;
+        if (e.repeat || usingPad() && drivingCodes.includes(key)) return;
         if (key === "KeyV" && !tuning(mode)) {
           e.preventDefault();
           movie.toggle();
@@ -64505,11 +65122,11 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             else restart();
           } else if (mode === "ready") {
             introGo();
-            readyGas = !phoneLayout && !desktopPad?.active;
+            readyGas = !phoneLayout && !usingPad() && !simple?.enabled();
           }
           return;
         }
-        if (!drivingCodes.includes(key)) return;
+        if (!drivingCodes.includes(key) || simple?.enabled() && key !== "Space") return;
         if (mode === "done") return;
         if (["KeyW", "ArrowUp", "KeyS", "ArrowDown"].includes(key)) introGo();
         keys.add(key);
