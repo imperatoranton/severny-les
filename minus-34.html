@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v101 · Pioneer</title>
+<title>−34° · Ралли и спринт · v103 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -2507,7 +2507,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v101 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v103 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -47742,7 +47742,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         const post = o.userData.delineators || o.geometry.type === "CylinderGeometry" && (fixture || o.geometry.parameters?.height > 3);
         if (!forest && !road && !post) return;
         const material = depthMaterial(forest && o.material.side === T2.DoubleSide ? forest : null);
-        let g = o.geometry, copy;
+        let g = o.geometry, copy, tile;
         if (road) {
           const positions = g.attributes.position;
           let colsN = 1;
@@ -47762,7 +47762,8 @@ float lampShadow(int i,vec3 p,vec3 n) {
           g.setAttribute("position", o.geometry.attributes.position);
           g.setIndex(idx);
           const stride = idx.length / Math.floor((rowsN - 1) / 3);
-          terrain.push({ g, stride, start: -g.attributes.position.getZ(0), scale: 1 / (g.attributes.position.getZ(0) - g.attributes.position.getZ(colsN * 3)) });
+          tile = { g, stride, start: -g.attributes.position.getZ(0), scale: 1 / (g.attributes.position.getZ(0) - g.attributes.position.getZ(colsN * 3)), source: o };
+          terrain.push(tile);
         }
         if (o.isInstancedMesh) {
           copy = new T2.InstancedMesh(g, material, 0);
@@ -47773,6 +47774,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
             if (Number.isFinite(start)) chunks.push([copy, start, o]);
           }
         } else copy = new T2.Mesh(g, material);
+        if (tile) tile.mesh = copy;
         if (post) moving.push([copy, o, fixture]);
         if (endless && forest) copy.boundingSphere = o.boundingSphere;
         copy.matrixAutoUpdate = false;
@@ -47795,6 +47797,8 @@ float lampShadow(int i,vec3 p,vec3 n) {
           if (endless) {
             mesh.count = o.count;
             mesh.boundingSphere = o.boundingSphere;
+            mesh.matrix.makeTranslation(0, 0, renderOriginS - start);
+            mesh.matrixWorldNeedsUpdate = true;
           }
           const alt = o.geometry.userData;
           if (alt.beamDepth) {
@@ -47807,7 +47811,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         if (cam2 === beamCam && detail.mobileDrive) {
           let lo = Infinity, hi = -Infinity;
           for (let j = 0; j < 8; j++) {
-            const s = -terrainCorner.set(j & 1 ? 1 : -1, j & 2 ? 1 : -1, j & 4 ? 1 : -1).unproject(cam2).z;
+            const s = renderOriginS - terrainCorner.set(j & 1 ? 1 : -1, j & 2 ? 1 : -1, j & 4 ? 1 : -1).unproject(cam2).z;
             lo = Math.min(lo, s);
             hi = Math.max(hi, s);
           }
@@ -47816,8 +47820,10 @@ float lampShadow(int i,vec3 p,vec3 n) {
         }
         for (const t of terrain) {
           if (endless) {
-            t.start = -t.g.attributes.position.getZ(0);
+            t.start = -t.source.position.z;
             t.scale = 7 / 3;
+            t.mesh.matrix.makeTranslation(0, 0, renderOriginS - t.start);
+            t.mesh.matrixWorldNeedsUpdate = true;
           }
           const from = Math.max(0, Math.floor((nearS - t.start) * t.scale) - 1);
           const last = Math.ceil((farS - t.start) * t.scale) + 1;
@@ -47831,12 +47837,17 @@ float lampShadow(int i,vec3 p,vec3 n) {
         renderer2.render(scene, cam2);
       }
       const lampKeys = Array(6);
+      let atlasOrigin = 0;
       return function updateShadows2(state) {
         const oldTarget = renderer2.getRenderTarget(), auto = renderer2.autoClear;
         const oldXr = renderer2.xr.enabled;
         renderer2.xr.enabled = false;
         renderer2.autoClear = false;
         const lamps = U.lamps.value;
+        if (atlasOrigin !== renderOriginS) {
+          atlasOrigin = renderOriginS;
+          for (const slot of slots) slot.key = null;
+        }
         try {
           if (state.prime) {
             renderer2.setRenderTarget(atlas);
@@ -47853,7 +47864,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
               copy.frustumCulled = false;
             }
           }
-          for (let i = 0; i < 6; i++) lampKeys[i] = lamps[i].z;
+          for (let i = 0; i < 6; i++) lampKeys[i] = lamps[i].z - renderOriginS;
           for (const slot of slots) {
             if (slot.key !== null && poleImpacts.shadowDirty(-slot.key)) slot.key = null;
           }
@@ -47865,13 +47876,13 @@ float lampShadow(int i,vec3 p,vec3 n) {
               U.lampTiles.value[i].set(0, 0, 0, 0);
               continue;
             }
-            if (endless && Math.abs(state.s + L.z) > 161) continue;
+            if (endless && Math.abs(state.s + key) > 161) continue;
             let slot = slots.find((t) => t.key === key);
             if (!slot) {
               slot = slots.find((t) => t.key === null || !lampKeys.includes(t.key));
               lampCam.position.set(L.x, L.y, L.z);
               lampCam.lookAt(L.x, L.y - 1, L.z);
-              renderTile(lampCam, slot.matrix, slot.x, slot.y, N, N, -L.z - 24, -L.z + 24);
+              renderTile(lampCam, slot.matrix, slot.x, slot.y, N, N, -key - 24, -key + 24);
               slot.key = key;
             }
             U.lampClips.value[i].copy(slot.matrix);
@@ -49041,6 +49052,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         const { group: group2, meshes, trees } = slot;
         group2.name = "Woodland " + s0;
         group2.userData.forestStart = s0;
+        if (streaming) group2.position.z = -s0;
         const instances = streaming ? null : variants.map(() => []);
         const story = streaming && lastLantern && trackDistance(s0 + blockLength) > 20300 && trackDistance(s0) < 62e3;
         let treeIndex = 0, brushIndex = 0;
@@ -49128,6 +49140,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
           }
           if (streaming) {
             const mesh = meshes[kind][0];
+            mat.elements[14] = s0 - s;
             mesh.setMatrixAt(mesh.count, mat);
             mesh.instanceColor.setXYZ(mesh.count, shade, shade, shade);
             mesh.count++;
@@ -49277,22 +49290,24 @@ float lampShadow(int i,vec3 p,vec3 n) {
         const kindByGeometry = new Map(variants.map((parts, k) => [parts[0][0], k]));
         const blocks = chunks.map((group2) => ({ group: group2, sources: group2.children.map((mesh) => [mesh, kindByGeometry.get(mesh.geometry)]).filter((p) => p[1] !== void 0) }));
         let lastX = Infinity, lastZ = Infinity;
-        function put(out, kind, mat, b, tint, tag) {
+        function put(out, kind, mat, b, tint, tag, worldZ) {
           const target = dest[out][0], at = target.count++, a = target.instanceMatrix.array, c = target.instanceColor.array;
           if (at >= a.length / 16) throw Error("Tree instance buffer limit");
           const addr = 16 * at;
           for (let k = 0; k < 16; k++) a[addr + k] = mat[b + k];
+          a[addr + 14] = worldZ - root.position.z;
           if (kind < 9 && out >= 10) a[addr + 5] *= treeProfiles[kind].height / 16;
           c[at * 3] = tint;
           c[at * 3 + 1] = tag;
           c[at * 3 + 2] = tint;
         }
         function build(camera) {
-          const px2 = camera.position.x, pz2 = camera.position.z;
+          const px2 = camera.position.x, pz2 = camera.position.z - renderOriginS;
           const x = Math.round(px2 / 2) * 2, z = Math.round(pz2 / 2) * 2;
           if (x === lastX && z === lastZ) return;
           lastX = x;
           lastZ = z;
+          if (streaming) root.position.z = z;
           for (const parts of dest) parts[0].count = 0;
           const maxRange = 115;
           for (const { group: group2, sources } of blocks) {
@@ -49301,18 +49316,18 @@ float lampShadow(int i,vec3 p,vec3 n) {
             for (const [mesh, kind] of sources) {
               const mat = mesh.instanceMatrix.array, tint = mesh.instanceColor.array;
               for (let j = 0, b = 0; j < mesh.count; j++, b += 16) {
-                const wx = mat[b + 12], wz = mat[b + 14], rx = wx - x, rz = wz - z, d2 = rx * rx + rz * rz;
+                const wx = mat[b + 12], wz = mat[b + 14] + group2.position.z, rx = wx - x, rz = wz - z, d2 = rx * rx + rz * rz;
                 if (d2 > maxRange * maxRange) continue;
                 if (kind < 9) {
                   const nearRoad = Math.abs(wx - roadX2(-wz)) < 12.5;
                   const radius = nearRoad ? 22 : 13;
                   const pad = (nearRoad ? 6 : 4) + 1.6;
                   const hasDetail = d2 < (radius + pad) ** 2, hasCard = d2 > (radius - pad) ** 2;
-                  if (hasDetail) put(kind, kind, mat, b, tint[j * 3], hasCard ? radius : 0);
-                  if (hasCard) put(10 + silhouettes[kind], kind, mat, b, tint[j * 3], hasDetail ? -radius : 0);
+                  if (hasDetail) put(kind, kind, mat, b, tint[j * 3], hasCard ? radius : 0, wz);
+                  if (hasCard) put(10 + silhouettes[kind], kind, mat, b, tint[j * 3], hasDetail ? -radius : 0, wz);
                 } else if (kind === 9) {
-                  if (d2 < 31.6 ** 2) put(kind, kind, mat, b, tint[j * 3], d2 > 16.4 ** 2 ? 24 : 0);
-                } else put(kind, kind, mat, b, tint[j * 3], 0);
+                  if (d2 < 31.6 ** 2) put(kind, kind, mat, b, tint[j * 3], d2 > 16.4 ** 2 ? 24 : 0, wz);
+                } else put(kind, kind, mat, b, tint[j * 3], 0, wz);
               }
             }
           }
@@ -49357,7 +49372,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         try {
           for (const { group: group2, entries } of rearBlocks) {
             if (!group2.visible) continue;
-            const mid = Math.abs(group2.userData.forestStart + blockLength / 2 + camera.position.z);
+            const mid = Math.abs(group2.userData.forestStart + blockLength / 2 + camera.position.z - renderOriginS);
             const distant = compact || mid > 33;
             for (const entry of entries) {
               const { mesh, model } = entry;
@@ -49420,9 +49435,11 @@ float lampShadow(int i,vec3 p,vec3 n) {
     const snowTerrainGLSL = `
  uniform highp sampler2D centreline;
  vec4 snowPath(float s){
+   // The rally profile wraps every 1024 m, exactly dividing the render
+   // origin shift. A local station has the same texel and fraction.
    int i=int(floor(s))+128;
    int n=textureSize(centreline,0).y*1024;
-   int ia=(i+n)%n,ib=(ia+1)%n;
+   int ia=n==1024?(i&1023):(i+n)%n,ib=(ia+1)%n;
    vec4 a=texelFetch(centreline,ivec2(ia%1024,ia/1024),0);
    vec4 b=texelFetch(centreline,ivec2(ib%1024,ib/1024),0);
    return mix(a,b,fract(s));
@@ -49470,7 +49487,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         const run = segment.straight || rally.sector(s + 84).straight;
         widening.value = run?.shift || 0;
         if (run) {
-          wideCentre.value = run.centre;
+          wideCentre.value = run.centre - renderOriginS;
           halfSpan.value = run.span;
         }
       }
@@ -49568,10 +49585,11 @@ float lampShadow(int i,vec3 p,vec3 n) {
         maps: { powderGrid: { value: target.texture }, windOrigin: origin, windCentre, centreline },
         update(renderer2, s, t) {
           if (endless) setWidth(s);
-          origin.value = Math.floor(s * 16) * 0.0625 - 20;
+          const station = Math.floor(s * 16) * 0.0625 - 20;
+          origin.value = station - renderOriginS;
           time.value = t;
           const pixel = 54.4 / 480;
-          windCentre.value = Math.round(roadX2(origin.value + 40) / pixel) * pixel;
+          windCentre.value = Math.round(roadX2(station + 40) / pixel) * pixel;
           for (const span of spans) {
             const offset = endless ? 1024 * Math.round((origin.value - span.lo) / 1024) : 0;
             span.mesh.visible = span.hi + offset > origin.value - 40 && span.lo + offset < origin.value + 86;
@@ -49726,7 +49744,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         camera.updateMatrixWorld(true);
         let lo = Infinity, hi = -Infinity;
         for (let i = 0; i < 8; i++) {
-          const z = -clipPoint.set(i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1).unproject(camera).z;
+          const z = (streaming ? renderOriginS : 0) - clipPoint.set(i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1).unproject(camera).z;
           lo = Math.min(lo, z);
           hi = Math.max(hi, z);
         }
@@ -49799,7 +49817,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         const first = Math.floor(a / jump), last = Math.ceil(b / jump);
         geometry.setDrawRange(((length === span ? span : tailBase) + first) * stride, (last - first) * stride);
       }
-      function writeRow(j, s, xyz2, relief2, profile2) {
+      function writeRow(j, s, xyz2, relief2, profile2, base = 0) {
         const x0 = roadX2(s), h0 = 0.011 * noise(s * 0.52, 6) + 0.012 * noise(s * 0.18, 12);
         const level = roadElevation(s), tilt2 = roadTilt(s);
         const a = 0.21 * Math.sin(0.126 * s + 0.7) + 0.34 * noise(s * 0.042, 13) + 0.061 * noise(s * 0.17, 55);
@@ -49829,10 +49847,10 @@ float lampShadow(int i,vec3 p,vec3 n) {
             const foot = ramp(-0.43, 0.22, d);
             if (d <= 0.25) {
               const field = noise(x * 1.5, s * 0.66), powder = noise(x * 5, s * 2.93);
-              const base = h0 + 0.012 * field + 6e-3 * powder + 0.011 * noise(x * 5.4, s * 0.39);
+              const base2 = h0 + 0.012 * field + 6e-3 * powder + 0.011 * noise(x * 5.4, s * 0.39);
               const ruts = bell2(t0 / (0.181 + spread * 0.42)) * line + 0.57 * bell2(t1 / 0.215) + 0.5 * bell2(t2 / 0.221);
               const edgeFill = 0.05 * foot * (0.72 + 0.35 * field + 0.35 * powder);
-              y = base - 0.054 * ruts + 9e-3 * bell2((Math.abs(t0) - 0.245) / 0.065) + edgeFill;
+              y = base2 - 0.054 * ruts + 9e-3 * bell2((Math.abs(t0) - 0.245) / 0.065) + edgeFill;
               y += (h0 + 0.033 - y) * ramp(-0.04, 0.25, d);
             } else y = h0 + 0.033;
             const contact = ramp(0.015, 0.72, d) * (1 - ramp(0.94, 1.55, d));
@@ -49849,7 +49867,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
             relief2[id] = y;
             xyz2[id * 3] = wx;
             xyz2[id * 3 + 1] = level + tilt2 * reach[i] + y;
-            xyz2[id * 3 + 2] = -s;
+            xyz2[id * 3 + 2] = base - s;
           }
         }
         return x0;
@@ -49870,6 +49888,10 @@ float lampShadow(int i,vec3 p,vec3 n) {
       if (!streaming) state = 3061046;
       const wind = powderFlow(THREE, roadX2, halfWidth);
       const uniforms = Object.assign({}, lightUniforms2, wind.maps, { rearWindOff, snowGrain: { value: snowTexture() }, roadProfile: { value: profileTex } });
+      if (streaming) {
+        uniforms.grainPhase = { value: new THREE.Vector3() };
+        uniforms.trackPhase = { value: new THREE.Vector3() };
+      }
       const outerSteps = 10, outerCols = 2 * (outerSteps + 1);
       const vertexShader = LANTERN_VERTEX + `
     varying vec3 vSnowPosition, vSnowNormal;
@@ -49885,6 +49907,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
     uniform highp sampler2D roadProfile;
     void main() {
       vec4 p=vec4(position,1.);
+      ${streaming ? `p.z+=modelMatrix[3].z;` : ``}
       vSnowNormal=normal;
       int row=${streaming ? "gl_VertexID/" + cols + "+1" : "int((-p.z+" + (-start).toFixed(1) + ")*" + steps.toFixed(1) + "+.5)"};
 #ifdef WAVE_HORIZON
@@ -49928,6 +49951,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
     varying vec3 rimPoint;
 #endif
     uniform sampler2D snowGrain;
+    ${streaming ? `uniform vec3 grainPhase,trackPhase;` : `const vec3 grainPhase=vec3(0.),trackPhase=vec3(0.);`}
     varying vec3 vSnowPosition, vSnowNormal;
     varying vec4 vRoadData;
     varying vec2 vWear;
@@ -49957,11 +49981,11 @@ float lampShadow(int i,vec3 p,vec3 n) {
       float foot=1.-smoothstep(.0,.91,abs(shoulder-.29));
       float forest=smoothstep(1.22,5.1,shoulder-vGlade);
       vec2 worldUV=P.xz+vec2(.36,-.5)*P.y;
-      vec4 crust=texture2D(snowGrain,worldUV*.1421)-.5;
-      vec4 fine=texture2D(snowGrain,worldUV*.654)-.5;
-      vec4 lumps=texture2D(snowGrain,worldUV*.0347)-.5;
-      vec4 scuff=texture2D(snowGrain,uv*vec2(.42,.027))-.5;
-      vec4 scrape=texture2D(snowGrain,vec2(uv.x+.14*lumps.b,uv.y)*vec2(.137,.0083))-.5;
+      vec4 crust=texture2D(snowGrain,worldUV*.1421+vec2(0.,grainPhase.x))-.5;
+      vec4 fine=texture2D(snowGrain,worldUV*.654+vec2(0.,grainPhase.y))-.5;
+      vec4 lumps=texture2D(snowGrain,worldUV*.0347+vec2(0.,grainPhase.z))-.5;
+      vec4 scuff=texture2D(snowGrain,uv*vec2(.42,.027)+vec2(0.,trackPhase.x))-.5;
+      vec4 scrape=texture2D(snowGrain,vec2(uv.x+.14*lumps.b,uv.y)*vec2(.137,.0083)+vec2(0.,trackPhase.y))-.5;
       float distortion=crust.b*.073+fine.b*.031+lumps.b*.075;
       float x=uv.x+distortion;
       float car1=abs(x-vRoadData.z)-.783;
@@ -49979,7 +50003,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       float pressure=clamp((rut*vWear.y+.29*trench+.74*oldRuts)*fade,0.,1.);
       float fray=snowBand(abs(car1)-.183,.022,.018+ws)*fade;
       float slush=smoothstep(.03,.31,granular+.047)*(.56+crust.a*.7);
-      float treadPhase=uv.y*8.15+abs(car1)*5.75+scuff.b*.63;
+      float treadPhase=uv.y*8.15+trackPhase.z+abs(car1)*5.75+scuff.b*.63;
       float tread=(1.-smoothstep(.14,.34,abs(fract(treadPhase)-.5)))
                   *(1.-smoothstep(.22,.62,fwidth(treadPhase)));
       float grating=pressure*scuff.b*.26+fade*(scuff.b*.201+scrape.b*.185);
@@ -50145,13 +50169,14 @@ float lampShadow(int i,vec3 p,vec3 n) {
           if (t.id !== id) {
             t.id = id;
             t.row = 0;
+            t.surface.position.z = -id * metres;
             t.surface.visible = false;
           }
           if (t.row === lines) return;
           const stop = Math.min(lines, t.row + budget);
           for (; t.row < stop; t.row++) {
             const j = t.row, key = id * span + j - 1;
-            t.axis[j] = writeRow(j, key / steps, t.xyz, t.relief, t.profile);
+            t.axis[j] = writeRow(j, key / steps, t.xyz, t.relief, t.profile, id * metres);
             if (j >= 2) normals(t, j - 1);
           }
           if (t.row !== lines) return;
@@ -50205,6 +50230,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
             scene.add(rim2);
           }
           const rim = slot2.rim;
+          rim.position.z = slot2.surface.position.z;
           rim.visible = true;
           const first = detail.road ? Math.floor(a / jump) : a, last = detail.road ? Math.ceil(b / jump) : b;
           rim.geometry.setDrawRange(((detail.road ? span : 0) + first) * rimStride, (last - first) * rimStride);
@@ -50253,6 +50279,11 @@ float lampShadow(int i,vec3 p,vec3 n) {
             probe.key = key;
           }
           return sample(0, f - key, x, probe.xyz, probe.relief, probe.profile);
+        };
+        update.rebase = (base) => {
+          const phase = (n) => base % 1e4 * n % 1e4 / 1e4;
+          uniforms.grainPhase.value.set(phase(-1421), phase(-6540), phase(-347));
+          uniforms.trackPhase.value.set(phase(270), phase(83), phase(81500));
         };
         update.ensure = ensure;
         update.wind = wind.update;
@@ -51881,7 +51912,7 @@ vec3 lanternProject(vec3 p){
       }
       const start = roadStation(m + 36);
       const radius = 15.4;
-      k.set(start, roadElevation(start), radius * 1.52, strength / radius);
+      k.set(start - renderOriginS, roadElevation(start), radius * 1.52, strength / radius);
     }
     function lanternOpticalCentre(v) {
       const k = lanternArc.value, d = -v.z - k.x;
@@ -52024,6 +52055,7 @@ vec3 winterLight(vec3 p,vec3 n){return winterIncident(p,n,1.,0.);}
 // Optical depth shared by the road, bulb and the scattered light.
 // The short final fade lies inside the geometry streaming range.
 uniform float fogLimit,airTime;
+uniform vec2 fogPhase;
 uniform int fogSamples;
 uniform bool unshadowedMist;
 uniform vec4 cachedRay[6];
@@ -52077,8 +52109,8 @@ vec3 fogAtLamp(int i,vec3 r,float endT){
    integral+=lit*falloff*phase*(.40+.87*cone);
  }
  vec3 p=lamp.xyz-h;
- float density=1.+.115*sin(dot(p,vec3(.71,.91,.31))-.55*airTime)
-                   +.07*sin(dot(p,vec3(-1.3,1.08,.63))-.33*airTime);
+ float density=1.+.115*sin(dot(p,vec3(.71,.91,.31))-fogPhase.x)
+                   +.07*sin(dot(p,vec3(-1.3,1.08,.63))-fogPhase.y);
  vec3 tint=lamp.w>1.5?${lastLantern ? "streetHue(lamp.w)" : "roseLamp"}*1.34:mix(vec3(.86,.917,1.),vec3(1.54,.67,.193),lamp.w);
  return tint*(.155*density*integral*(hi-lo)/(b*float(taps))*(unshadowedMist?cachedRay[i].w:transmittance(lampDistance(dist))));
 }
@@ -52129,6 +52161,7 @@ vec3 winterFog(vec3 c,vec3 p) {
       lightUniforms.wordCenter = { value: new T.Vector4(0, 0, 0, 0) };
       lightUniforms.wordAxis = { value: new T.Vector4(1, 0, 0, 1) };
     }
+    lightUniforms.fogPhase = { value: new T.Vector2() };
     lightUniforms.fogSamples = { value: 6 };
     lightUniforms.unshadowedMist = { value: false };
     lightUniforms.cachedRay = { value: Array.from({ length: 6 }, () => new T.Vector4()) };
@@ -52150,6 +52183,7 @@ vec3 winterFog(vec3 c,vec3 p) {
         R.set(L.x - eye.x, L.y - eye.y, L.z - eye.z, tr2);
       }
     }
+    let renderOriginS = 0;
     const world = new T.Scene(), wc = new T.PerspectiveCamera(60, 16 / 9, 0.06, 121 + forwardLampExtra);
     const room = new T.Scene(), cam = new T.PerspectiveCamera(60, 16 / 9, 0.025, 12), cabin = new T.Group();
     room.add(cabin);
@@ -53688,6 +53722,25 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         return count;
       } };
     }
+    function markerFrame(mesh, capacity) {
+      const absoluteZ = new Float64Array(capacity);
+      function localZ(i, z) {
+        absoluteZ[i] = z;
+        return z + renderOriginS;
+      }
+      function rebase() {
+        mesh.position.z = -renderOriginS;
+        const matrix = mesh.instanceMatrix;
+        for (let i = 0; i < mesh.count; i++) matrix.array[16 * i + 14] = absoluteZ[i] + renderOriginS;
+        matrix.clearUpdateRanges();
+        matrix.needsUpdate = true;
+        if (mesh.count) {
+          mesh.computeBoundingSphere();
+          mesh.boundingSphere.radius += 8;
+        }
+      }
+      return { absoluteZ, localZ, rebase };
+    }
     function installDelineators(markers) {
       const xyz = [], index = [], ring = 16;
       for (const [j, [height, inset]] of [[-0.14, 2e-3], [-0.13, 0], [0.836, 0], [0.96, 0], [0.969, 2e-3], [0.973, 6e-3]].entries()) {
@@ -53782,10 +53835,11 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       mesh.name = "Breakaway verge markers";
       mesh.userData.delineators = true;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      const { absoluteZ, localZ, rebase } = markerFrame(mesh, capacity);
       const centre = V(), scale = V(1, 1, 1), matrix = new T.Matrix4();
       let first = Infinity, last = -Infinity;
       function write(i, x, y, z, q) {
-        mesh.setMatrixAt(i, matrix.compose(centre.set(x, y, z), q, scale));
+        mesh.setMatrixAt(i, matrix.compose(centre.set(x, y, localZ(i, z)), q, scale));
         first = min(first, z, markers[i].z);
         last = max(last, z, markers[i].z);
       }
@@ -53794,11 +53848,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         mesh.count = markers.length;
         markers.forEach((p, i) => detail2.setXY(i, p.side, 0.5 + 0.5 * sin(p.m * 9.163 + p.side * 2.7)));
         detail2.needsUpdate = true;
-        mesh.instanceMatrix.needsUpdate = true;
-        if (mesh.count) {
-          mesh.computeBoundingSphere();
-          mesh.boundingSphere.radius += 8;
-        }
+        rebase();
       }
       let section = null;
       function ensure(s) {
@@ -53813,9 +53863,12 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         const slots = new Map(markers.map((p, i) => [id(p), i]));
         const previous = next.map((p) => slots.get(id(p)) ?? -1);
         const dst = mesh.instanceMatrix.array, src = dst.slice(0, 16 * markers.length);
+        const oldZ = absoluteZ.slice(0, markers.length);
         markers.splice(0, markers.length, ...next);
         previous.forEach((old, i) => {
-          if (old >= 0) dst.set(src.subarray(16 * old, 16 * old + 16), 16 * i);
+          if (old < 0) return;
+          dst.set(src.subarray(16 * old, 16 * old + 16), 16 * i);
+          absoluteZ[i] = oldZ[old];
         });
         motion.remap(previous);
         publish();
@@ -53827,12 +53880,14 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         markers,
         motion,
         ensure,
+        rebase,
         step: motion.step,
         reset: motion.reset,
         checkpoint() {
           const restoreMotion = motion.checkpoint();
           const saved = endless ? { section, sites: markers.slice() } : null;
           const matrices = structuredClone(mesh.instanceMatrix.array);
+          const savedZ = absoluteZ.slice();
           return () => {
             if (saved) {
               section = saved.section;
@@ -53840,9 +53895,9 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
             }
             restoreMotion();
             mesh.instanceMatrix.array.set(matrices);
+            absoluteZ.set(savedZ);
             if (saved) publish();
-            mesh.instanceMatrix.clearUpdateRanges();
-            mesh.instanceMatrix.needsUpdate = true;
+            else rebase();
             first = -Infinity;
             last = Infinity;
           };
@@ -54253,7 +54308,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         const noop = () => {
         };
         return Object.assign(() => {
-        }, { step: noop, reset: noop, checkpoint: () => noop });
+        }, { step: noop, reset: noop, rebase: noop, checkpoint: () => noop });
       }
       const capacity = 4, sites = [], xyz = [], normals = [], face = [];
       function part(g, x, y, z, panel = false) {
@@ -54330,6 +54385,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       mesh.count = 0;
       mesh.visible = false;
+      const { absoluteZ, localZ, rebase } = markerFrame(mesh, capacity);
       world.add(mesh);
       const matrix = new T.Matrix4(), point = V(), scale = V(1, 1, 1);
       function write(i, x, y, z, q) {
@@ -54340,18 +54396,15 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
             y = max(y, roadSurface(s, off).worldHeight - point.y - 4e-3);
           }
         }
-        mesh.setMatrixAt(i, matrix.compose(point.set(x, y, z), q, scale));
+        mesh.setMatrixAt(i, matrix.compose(point.set(x, y, localZ(i, z)), q, scale));
       }
       const motion = makeMarkerMotion(sites, write, capacity);
       function publish() {
         mesh.count = sites.length;
         mesh.visible = mesh.count > 0;
         sites.forEach((p, i) => turn.setX(i, p.direction));
-        turn.needsUpdate = mesh.instanceMatrix.needsUpdate = true;
-        if (mesh.count) {
-          mesh.computeBoundingSphere();
-          mesh.boundingSphere.radius += 8;
-        }
+        turn.needsUpdate = true;
+        rebase();
       }
       function place(b) {
         const side = b.outside, first = min(12, b.length * 0.16), last = min(74, b.length * 0.82);
@@ -54397,7 +54450,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         }
       }
       let cell, active = null;
-      function ensureChevrons(s) {
+      function ensureChevrons2(s) {
         const key = Math.floor(s / 16);
         if (key === cell) return;
         cell = key;
@@ -54411,27 +54464,29 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         motion.reset();
         publish();
       }
-      ensureChevrons.mesh = mesh;
-      ensureChevrons.motion = motion;
-      ensureChevrons.step = (car, h2) => {
+      ensureChevrons2.mesh = mesh;
+      ensureChevrons2.rebase = rebase;
+      ensureChevrons2.motion = motion;
+      ensureChevrons2.step = (car, h2) => {
         if (sites.length && motion.step(car, h2)) mesh.instanceMatrix.needsUpdate = true;
       };
-      ensureChevrons.reset = () => {
+      ensureChevrons2.reset = () => {
         motion.reset();
         mesh.instanceMatrix.needsUpdate = true;
       };
-      ensureChevrons.checkpoint = () => {
-        const saved = { cell, active, sites: sites.slice(), matrices: mesh.instanceMatrix.array.slice() };
+      ensureChevrons2.checkpoint = () => {
+        const saved = { cell, active, sites: sites.slice(), matrices: mesh.instanceMatrix.array.slice(), z: absoluteZ.slice() };
         const restore = motion.checkpoint();
         return () => {
           ({ cell, active } = saved);
           sites.splice(0, sites.length, ...saved.sites);
           restore();
           mesh.instanceMatrix.array.set(saved.matrices);
+          absoluteZ.set(saved.z);
           publish();
         };
       };
-      return ensureChevrons;
+      return ensureChevrons2;
     }
     function skipDarkCabinLights(T2, root) {
       const chunk = T2.ShaderChunk.lights_fragment_begin;
@@ -57356,7 +57411,7 @@ vec4 wipeMarks(vec2 p){
         rim.rotation.z = rimFromGrip(angle);
         moveHands(progress, angle, hub, shift.position, state, parkTarget, parkLever.rotation.x);
       }
-      const setDepthBatches = phoneLayout ? null : buildCabinDepthBatches(c, lampsInside);
+      const setDepthBatches = buildCabinDepthBatches(c, lampsInside);
       function updateCar2(state, rear) {
         if (setDepthBatches) setDepthBatches(rear !== "full");
         const { t, s, x, sorted, body } = state;
@@ -57401,7 +57456,7 @@ vec4 wipeMarks(vec2 p){
           back.position.copy(mirrorArm).applyQuaternion(shellQ);
           back.position.x += x;
           back.position.y += cockpitMassCentre.y + 0.217 + state.ht + state.roadY;
-          back.position.z -= s;
+          back.position.z += renderOriginS - s;
           const fog = lightUniforms.fogLimit.value, samples = lightUniforms.fogSamples.value;
           const compact = rear !== "full" && detail.mirror;
           const far = compact ? 46 : 75;
@@ -57443,6 +57498,7 @@ vec4 wipeMarks(vec2 p){
     }
     function buildCabinDepthBatches(root, lights) {
       const layer = 28, limit = 48, sources = [], bucket = /* @__PURE__ */ new Map();
+      if (phoneLayout && !(renderer.capabilities.maxVertexUniforms >= 4 * (limit + 1))) return null;
       root.updateWorldMatrix(true, true);
       root.traverseVisible((o) => {
         if (!o.isMesh || !o.castShadow || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || o.morphTargetInfluences || o.customDepthMaterial || o.layers.mask !== 1) return;
@@ -57599,7 +57655,7 @@ vec3 wetLight(vec3 point,vec3 ray,vec2 slope,vec3 fine,vec4 moist,float trace,fl
           slot.w = 0;
           wetSpectrum[j].w = 0;
           if (!lamp || lamp.w < 0 || lamp.disabled || abs(lamp.z + st.s) > 44) continue;
-          local.set(lamp.x, lamp.y + 0.055, lamp.z);
+          local.set(lamp.x, lamp.y + 0.055, lamp.z + renderOriginS);
           lanternOpticalCentre(local).applyMatrix4(toCabin);
           const d2 = (local.x - 0.33) ** 2 + (local.y - 1.12) ** 2 + (local.z + 0.91) ** 2;
           if (d2 >= 1600) continue;
@@ -57714,7 +57770,7 @@ vec4 sceneRead(sampler2D t,vec2 p){return texture2D(t,readUV(p));}
             diffuser[j].set(0, 0, 0, 0);
             continue;
           }
-          const v = lanternOpticalCentre(V(p.x, p.y + 0.055, p.z)).applyMatrix4(wc.matrixWorldInverse), z = -v.z;
+          const v = lanternOpticalCentre(V(p.x, p.y + 0.055, p.z + renderOriginS)).applyMatrix4(wc.matrixWorldInverse), z = -v.z;
           if (z <= 0.2 || z >= forwardLampRange) continue;
           const a = wc.projectionMatrix.elements[5] * 0.5 / z;
           const x = 0.5 + v.x * a / wc.aspect, y = 0.5 + v.y * a;
@@ -58241,12 +58297,15 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
         velocity: { value: 0 },
         carVelocity: { value: V() },
         noiseTile: { value: tile },
-        centreline: { value: snowProfileMap(T, roadX) }
+        centreline: { value: snowProfileMap(T, roadX) },
+        flakeOffset: { value: new T.Vector2() }
       };
       const g = new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1, 1));
       const N = 5390, slots = 2150;
       g.instanceCount = N;
       const j = new Float32Array(N * 4), births = new Float32Array(N * 4), launches = new Float32Array(N * 4);
+      const sprayS = new Float64Array(slots);
+      let sprayOrigin = 0;
       for (let i = 0; i < 4810; i++) {
         j[i * 4] = rnd();
         j[i * 4 + 1] = rnd();
@@ -58270,6 +58329,7 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
  attribute vec4 seed,originTime,launch;
  ${snowTerrainGLSL}
  uniform float time,velocity;
+ uniform vec2 flakeOffset;
  uniform vec3 aim,car,carVelocity,beamUp;
  ${LOW_BEAM}
  ${STREET_LAMP_GLSL}
@@ -58324,6 +58384,7 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
     bool nearFlake=kind>2.5;
     vec3 cell=nearFlake?vec3(21.,7.,23.):vec3(48.,13.,65.);
     q=vec3(x*cell.x+time*.384+.40*sin(phase),y*cell.y-time*fall,cell.z*z);
+    q.z+=nearFlake?flakeOffset.x:flakeOffset.y;
     q.x+=cell.x*floor((car.x-q.x+.5*cell.x)/cell.x);
     q.z+=cell.z*floor((car.z-q.z+(nearFlake?7.:16.))/cell.z);
     // Choose the vertical repeat above this flake's own patch of road.
@@ -58429,18 +58490,29 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
             const across = st.v + forward * st.yawRate + side * (1.8 + 4.3 * y + 1.35 * amount);
             const along = st.u - offset * st.yawRate + 2.7 + 6.6 * x;
             births[a] = st.x + c * offset + s * forward;
-            births[a + 2] = -st.s + s * offset - c * forward;
-            births[a + 1] = roadAt(-births[a + 2], births[a]) + 0.16 + 0.22 * z;
+            const station = st.s - s * offset + c * forward;
+            sprayS[a / 4] = station;
+            births[a + 2] = sprayOrigin - station;
+            const roadS = endless ? station : -births[a + 2];
+            births[a + 1] = roadAt(roadS, births[a]) + 0.16 + 0.22 * z;
             births[a + 3] = st.t;
             launches[a] = c * across + s * along;
             launches[a + 2] = s * across - c * along;
-            launches[a + 1] = (dust ? 5.15 : 4.05) + 4.22 * z + 1.85 * amount + verticalSpeed(births[a], -births[a + 2], launches[a], launches[a + 2]);
+            launches[a + 1] = (dust ? 5.15 : 4.05) + 4.22 * z + 1.85 * amount + verticalSpeed(births[a], roadS, launches[a], launches[a + 2]);
             launches[a + 3] = sqrt(amount);
             dirty = true;
           }
         }
       }
       function update(st) {
+        uni.flakeOffset.value.set(renderOriginS % 23, renderOriginS % 65);
+        if (sprayOrigin !== renderOriginS) {
+          sprayOrigin = renderOriginS;
+          for (let i = 0; i < slots; i++) {
+            if (launches[4 * i + 3] > 0) births[4 * i + 2] = sprayOrigin - sprayS[i];
+          }
+          dirty = true;
+        }
         uni.time.value = st.t;
         uni.velocity.value = st.speed;
         const c = cos(st.body), s = sin(st.body);
@@ -58457,13 +58529,15 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
         dirty = false;
       }
       update.checkpoint = () => {
-        const saved = structuredClone({ cursor, carry, births, launches, time: uni.time.value, velocity: uni.velocity.value });
+        const saved = structuredClone({ cursor, carry, births, launches, sprayS, sprayOrigin, time: uni.time.value, velocity: uni.velocity.value });
         const velocity = uni.carVelocity.value.clone();
         return () => {
           cursor = saved.cursor;
           Object.assign(carry, saved.carry);
           births.set(saved.births);
           launches.set(saved.launches);
+          sprayS.set(saved.sprayS);
+          sprayOrigin = saved.sprayOrigin;
           uni.time.value = saved.time;
           uni.velocity.value = saved.velocity;
           uni.carVelocity.value.copy(velocity);
@@ -58963,7 +59037,7 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
         u2.vapor.value = age / dissolve;
         const power = smoothEdge(-behind, -6, until) * (1 - smoothEdge(86, reach, until)) * (1 - smoothEdge(0, 0.94, age / dissolve)) * (addressee ? 0.56 + 0.44 * reply : 1);
         axis.w = firstSpan + (fullSpan - firstSpan) * reply;
-        source.set(panel.position.x, panel.position.y + rise * (1 - reply), panel.position.z, power);
+        source.set(panel.position.x, panel.position.y + rise * (1 - reply), panel.position.z + renderOriginS, power);
         panel.visible = until > 0;
       }
       function clearPanel() {
@@ -59382,7 +59456,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       } else impactPose(st);
       bodyOrientation.setFromEuler(seatAxes.set(st.roadPitch + st.bodyPitch, -st.body, st.roadRoll + st.bodyRoll, "YXZ"));
       wc.quaternion.multiplyQuaternions(bodyOrientation, cam.quaternion);
-      headOrigin.set(st.x, cockpitMassCentre.y + 0.217 + st.ht + st.roadY, -st.s);
+      headOrigin.set(st.x, cockpitMassCentre.y + 0.217 + st.ht + st.roadY, renderOriginS - st.s);
       wc.position.copy(cam.position).sub(cockpitMassCentre).applyQuaternion(bodyOrientation).add(headOrigin);
       wc.updateMatrixWorld();
       cam.updateMatrixWorld();
@@ -59414,8 +59488,12 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       const { x, s, t, body } = st;
       const aim = lightUniforms.aim.value.set(0, 0, -1).applyQuaternion(bodyOrientation);
       lightUniforms.beamUp.value.set(0, 1, 0).applyQuaternion(bodyOrientation);
-      lightUniforms.car.value.set(x, 0.85 + st.ht + st.roadY, -s).addScaledVector(aim, 0.53);
+      lightUniforms.car.value.set(x, 0.85 + st.ht + st.roadY, renderOriginS - s).addScaledVector(aim, 0.53);
       lightUniforms.airTime.value = t;
+      lightUniforms.fogPhase.value.set(
+        (0.31 * renderOriginS + 0.55 * t) % (2 * PI),
+        (0.63 * renderOriginS + 0.33 * t) % (2 * PI)
+      );
       lightUniforms.unshadowedMist.value = detail.mobileDrive;
       lightUniforms.fogSamples.value = detail.fog ? 2 : 6;
       sortedLights.length = 0;
@@ -59426,7 +59504,10 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       };
       sortedLights.sort((a, b) => rankLamp(a) - rankLamp(b) || b.z - a.z);
       while (sortedLights.length < 6) sortedLights.push(darkLampSlots[sortedLights.length]);
-      for (let i = 0; i < 6; i++) lightUniforms.lamps.value[i].copy(sortedLights[i]);
+      for (let i = 0; i < 6; i++) {
+        const L = lightUniforms.lamps.value[i].copy(sortedLights[i]);
+        L.z += renderOriginS;
+      }
       st.sorted = sortedLights;
       const sky = 0.45 + 0.21 * cos(0.031 * s - 0.46) + 0.12 * sin(0.069 * s);
       lightUniforms.skyGlow.value = sky;
@@ -59456,7 +59537,19 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       target.scissor.set(x, y, target.width - 2 * x, target.height - top - y);
       target.scissorTest = !!(x || y);
     }
+    const ensureChevrons = endless && typeof installChevrons === "function" ? installChevrons() : null;
+    function centreRenderSpace(s) {
+      if (!endless) return;
+      const base = Math.round(s / 1024) * 1024;
+      if (base === renderOriginS) return;
+      renderOriginS = base;
+      world.position.z = base;
+      updRoad.rebase(base);
+      roadside.rebase();
+      ensureChevrons?.rebase();
+    }
     function renderDriveFrame(st, prior, rear = "lite", exporting = false) {
+      centreRenderSpace(st.s);
       const crop = handheld && !exporting && detail.crop ? visibleFrame : null;
       const border = Math.max(u.fringe.value, u.softEdge.value) > 1e-3 ? 0.013 : 0;
       clipDrive(cockpit, 0.015 + border, outputRect ? null : crop);
@@ -59483,6 +59576,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       u.spray.value.set(st.sprayL, st.sprayR);
       belowDash.quaternion.copy(wc.quaternion).multiply(rotationInv.copy(cam.quaternion).invert());
       belowDash.position.copy(wc.position).sub(offsetEye.copy(cam.position).applyQuaternion(belowDash.quaternion));
+      belowDash.position.z -= renderOriginS;
       belowDash.visible = !peek;
       updRoad(t, st.s, wc);
       cacheFog(wc);
@@ -63793,7 +63887,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       }
       let best = null, highWater = 0, previousBest = 0, lastSaved = 0, rallyAssisted = null;
       let frameStats;
-      const ensureChevrons = endless && typeof installChevrons === "function" ? installChevrons() : null;
       watchWindow("pagehide", () => saveDistance(true));
       document.body.classList.toggle("marathon", endless);
       get("chooseRally").setAttribute("aria-pressed", String(endless));
