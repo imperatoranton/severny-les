@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v104 · Pioneer</title>
+<title>−34° · Ралли и спринт · v105 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -2349,6 +2349,7 @@ const driverText={
 
 // Each entry follows the column order en, de, fr, es, pt-BR, ar, ja, zh-Hans.
 const padText={
+  "Снизь скорость до {0}":["Slow down to {0}","Auf {0} abbremsen","Ralentis à {0}","Reduce la velocidad a {0}","Reduza a velocidade para {0}","خفّض السرعة إلى {0}","{0} まで減速してください","请减速至 {0}"],
   "Сначала притормози":["Slow down first","Erst abbremsen","Ralentis d’abord","Frena primero","Freie primeiro","خفف السرعة أولاً","先に減速してください","请先减速"],
   "Нейтраль":["Neutral","Leerlauf","Point mort","Punto muerto","Ponto morto","الوضع المحايد","ニュートラル","空挡"],
   "W · назад":["W · Reverse","W · Rückwärts","W · Reculer","W · Retroceder","W · Ré","W · رجوع","W · 後退","W · 倒车"],
@@ -2531,7 +2532,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v104 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v105 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -47424,13 +47425,13 @@ void main() {
           invalid = true;
           return;
         }
-        const { manualShift = false, manualReverse = false, shiftStep = 0 } = input;
-        if (typeof manualShift !== "boolean" || typeof manualReverse !== "boolean" || manualReverse && !manualShift || shiftStep !== 0 && (!manualShift || shiftStep !== 1 && shiftStep !== -1)) {
+        const { manualShift = false, manualReverse = false, rollingReverse = false, shiftStep = 0 } = input;
+        if (typeof manualShift !== "boolean" || typeof manualReverse !== "boolean" || manualReverse && !manualShift || typeof rollingReverse !== "boolean" || rollingReverse && !manualReverse || shiftStep !== 0 && (!manualShift || shiftStep !== 1 && shiftStep !== -1)) {
           invalid = true;
           return;
         }
         if (manualShift) {
-          const version = manualReverse ? 4 : 3;
+          const version = rollingReverse ? 5 : manualReverse ? 4 : 3;
           if (bytes[0] !== 1 && bytes[0] !== version) {
             invalid = true;
             return;
@@ -52765,10 +52766,10 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       c.nextGear = next;
       c.wait = 1.08;
     }
-    function lowerGearSafe(c, gear) {
+    function lowerGearSafe(c, gear, speed = c.speed) {
       const axleSpin = 0.5 * (c.wheels[2].rolling + c.wheels[3].rolling);
       const ratio = gear === -1 ? 10.3 : gearRatios[gear];
-      return max(c.speed, abs(axleSpin)) * 30.15 * ratio < 6750;
+      return max(speed, abs(axleSpin)) * 30.15 * ratio < 6750;
     }
     function selectDrive(c, gear) {
       if (c.gear === 0) c.gas = 0;
@@ -52777,13 +52778,17 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       c.shift = -1;
       c.reverseHold = 0;
     }
+    const rollingLimitKmh = 25;
     function manualSelector(c, input) {
       c.usedManual = true;
       c.reverseHold = 0;
       const delta = input.shiftStep;
       if (c.gear === 0) {
-        if (delta === -1 && c.u <= 0.48 && lowerGearSafe(c, -1)) selectDrive(c, -1);
-        if (delta === 1 && c.u >= -0.48 && lowerGearSafe(c, 1)) selectDrive(c, 1);
+        if (delta === -1 || delta === 1) {
+          const rolling = input.rollingReverse === true;
+          const limit = rolling ? rollingLimitKmh / 3.6 : 0.48;
+          if (-delta * c.u <= limit && lowerGearSafe(c, delta, rolling ? abs(c.u) : c.speed)) selectDrive(c, delta);
+        }
         return true;
       }
       if (c.gear === -1) {
@@ -53088,6 +53093,8 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         forwardGears(c, input, h2);
       }
       const reverse = c.gear < 0, neutral = c.gear === 0;
+      const rolling = explicit && input.rollingReverse === true;
+      const opposing = rolling && (reverse ? c.u > 0 : c.gear === 1 && c.u < 0);
       const engineGas = respond(c.gas, throttle, throttle > c.gas ? 7 : 13, h2);
       c.gas = neutral ? 0 : engineGas;
       c.brake = respond(c.brake, braking, 16, h2);
@@ -53192,7 +53199,8 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       if (neutral) c.rpm = respond(c.rpm, 870 + 14 * sin(c.t * 11) + 5850 * engineGas, engineGas > 0.1 ? 7 : 4, h2);
       else c.rpm = respond(c.rpm, max(860 + sin(c.t * 11) * 14, min(6750, abs(rearSpin) * 30.15 * ratio + max(0, 1 - spd / 6) * c.gas * 1660)), 14, h2);
       const torque = 195 + 43 * bell(c.rpm, 3900, 1880) - 36 * smoothEdge(5450, 6500, c.rpm);
-      let limiter = reverse ? 1 - smoothEdge(4.1, 7, spd) : 1 - smoothEdge(topSpeedKmh - 3, topSpeedKmh + 3, spd * 3.6);
+      const reverseSpeed = rolling ? max(0, -c.u) : spd;
+      let limiter = reverse ? 1 - smoothEdge(4.1, 7, reverseSpeed) : 1 - smoothEdge(topSpeedKmh - 3, topSpeedKmh + 3, spd * 3.6);
       if (!reverse && c.usedManual && (input.manualShift === true || c.wait > 0))
         limiter *= 1 - smoothEdge(6400, 6750, max(abs(c.u), abs(rearSpin)) * 30.15 * ratio);
       const drive = (reverse ? -1 : 1) * min(5500, torque * ratio * 0.89 / 0.318) * c.gas * cut * limiter * (1 - 0.98 * c.hand) * (1 - 0.9 * c.brake) * (1 + max(0.5 * c.exitDrive, 0.38 * pull));
@@ -53229,7 +53237,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         const hand = front ? 0 : c.hand;
         const direction = Math.tanh(long * 2.7);
         const brakeDemand = c.brake * (front ? 0.32 : 0.18) * mass * 7.7;
-        const engineDrag = front || neutral ? 0 : (1 - c.gas) * (min(295, abs(long) * 14) + 106 * coasting);
+        const engineDrag = front || neutral || opposing ? 0 : (1 - c.gas) * (min(295, abs(long) * 14) + 106 * coasting);
         const diff = front ? 0 : driveClamp((rearSpin - w2.rolling) * 52, -340, 340);
         const share = 0.5 - driveClamp(0.024 * c.ax, -0.14, 0.14) * w2.side * c.exitDrive;
         const ask = (front ? 0 : share * drive + diff) - (engineDrag + brakeDemand) * direction;
@@ -63296,7 +63304,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             gridSteps--;
             shiftStep = -1;
           } else if (pendingShifts.length) shiftStep = pendingShifts.shift();
-          input = { ...input, manualShift: true, manualReverse: true, shiftStep };
+          input = { ...input, manualShift: true, manualReverse: true, rollingReverse: true, shiftStep };
         } else if (mode === "run" && (gridSteps || pendingShifts.length)) resetSelector();
         const struck = car.crashing, opening = car.wakeAge < 1.32;
         if (endless && mode === "run" && !car.crashing) {
@@ -63309,7 +63317,9 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (mode === "run") movie.step(input);
         const leavingNeutral = mode === "run" && input.manualReverse && input.shiftStep && car.gear === 0;
         driveTick(input);
-        if (leavingNeutral && car.gear === 0 && !car.crashing && !exportingMovie) flash(tr("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043F\u0440\u0438\u0442\u043E\u0440\u043C\u043E\u0437\u0438"));
+        if (leavingNeutral && car.gear === 0 && !car.crashing && !exportingMovie) {
+          flash(-input.shiftStep * car.u > rollingLimitKmh / 3.6 ? tr("\u0421\u043D\u0438\u0437\u044C \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0434\u043E {0}", unitText(rollingLimitKmh, "\u043A\u043C/\u0447")) : tr("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043F\u0440\u0438\u0442\u043E\u0440\u043C\u043E\u0437\u0438"));
+        }
         if (!endless && mode === "run" && !practice) {
           rankedRun?.checkpoint(car.distance, car.t, input);
           if (!car.crashing && !exportingMovie) sprintSplits.cross(car.distance, car.t);
