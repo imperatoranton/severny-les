@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v105 · Pioneer</title>
+<title>−34° · Ралли и спринт · v106 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -64084,7 +64084,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             if (first) offerQualityTip();
           }
         });
-        const wheelLabels = !phoneLayout && !handheld && !shiftPreview ? mountWheelNotice() : null;
+        const showWheelEntry = false;
+        const wheelLabels = showWheelEntry && !phoneLayout && !handheld && !shiftPreview ? mountWheelNotice() : null;
         if (wheelLabels) driveModes.append(get("wheelNotice"));
         function translateMenu() {
           wheelLabels?.();
