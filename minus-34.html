@@ -59233,6 +59233,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       u.previous.value.multiplyMatrices(wc.projectionMatrix, wc.matrixWorldInverse);
       setDriveFocal(st.lensKmh ?? st.speed * 3.6);
       cameraPose(st);
+      if (!exporting) window.pioneer.look(cam.rotation.y);
       u.previous.value.multiply(wc.matrixWorld).multiply(wc.projectionMatrixInverse);
       u.localBeam.value.extractRotation(cam.matrixWorld).multiply(cam.projectionMatrixInverse);
       updateScene(st);
@@ -60403,11 +60404,13 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
                 offset: live.position,
                 volume: live.volume,
                 processed: live.processed,
-                settings: { ...live.settings }
+                settings: { ...live.settings },
+                yaw: []
               };
               cues.push(previous);
             }
             previous.last = tick + 1;
+            previous.yaw.push(live.yaw);
           } else previous = null;
           return live.display;
         }
@@ -60438,6 +60441,9 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
           const fx2 = window.pioneer.cabinForMovie(ac, src);
           fx2.tune(cue.settings, false, true);
           fx2.volume(cue.volume, true);
+          const from = Math.floor(first / perTick) - cue.first, count = Math.ceil((end - first) / perTick);
+          fx2.look(cue.yaw[from] ?? 0);
+          for (let i = 1; i < count; i++) fx2.look(cue.yaw[from + i] ?? 0, (history2 + i * perTick) / rate);
         } else {
           const gain = ac.createGain();
           gain.gain.value = cue.volume;
@@ -64205,6 +64211,38 @@ dialog.wide{width:min(948px,96vw)}
     };
     const factory = { bass: 2, low: 0.5, mid: 0.5, voice: 1, air: -1, body: 45, space: 32, rear: 24, pan: 0, sub: 35, rattle: 24, threshold: 50 };
     const bands = [["bass", 80, "lowshelf"], ["low", 250, "peaking"], ["mid", 1e3, "peaking"], ["voice", 3150, "peaking"], ["air", 1e4, "highshelf"]];
+    // The four speakers around the driver's head, in metres: right, up, behind. Doors first, then the rear shelf.
+    const speakerSpots = [[-0.46, -0.42, -0.62], [1.1, -0.42, -0.8], [-0.25, -0.08, 1.15], [0.9, -0.08, 1.15]];
+    // Works out how the door speakers bounce off the glass, roof, seats and floor before reaching each ear.
+    function cabinEcho(ac) {
+      const rate = ac.sampleRate, echo = ac.createBuffer(4, Math.ceil(rate * 0.09), rate);
+      const low = [-0.5, -0.95, -0.95], size = [1.75, 1.13, 2.4];
+      const walls = [[0.85, 0.85], [0.45, 0.65], [0.85, 0.65]];
+      for (let ch = 0; ch < 4; ch++) {
+        const out = echo.getChannelData(ch), spot = speakerSpots[ch >> 1], side = ch & 1 ? 1 : -1, ear = [side * 0.088, 0, 0];
+        const direct = Math.hypot(...spot.map((v, i) => v - ear[i]));
+        const axes = spot.map((v, i) => {
+          const images = [];
+          for (let n = -6; n <= 6; n++) for (const flip of [0, 1]) images.push([
+            low[i] + (flip ? -1 : 1) * (v - low[i]) + 2 * n * size[i] - ear[i],
+            Math.pow(walls[i][0], Math.abs(n - flip)) * Math.pow(walls[i][1], Math.abs(n))
+          ]);
+          return images;
+        });
+        let energy = 0;
+        for (const [x, a] of axes[0]) for (const [y, b] of axes[1]) for (const [z, c] of axes[2]) {
+          const far = Math.hypot(x, y, z), at = (far - direct) / 343 * rate, i = Math.floor(at);
+          if (far - direct < 0.02 || i + 1 >= out.length) continue;
+          const v = a * b * c / far * (0.65 + 0.35 * side * x / far);
+          out[i] += v * (1 - at + i);
+          out[i + 1] += v * (at - i);
+        }
+        for (const v of out) energy += v * v;
+        const level = 2.6 / Math.sqrt(energy);
+        for (let i = 0; i < out.length; i++) out[i] *= level;
+      }
+      return echo;
+    }
     function createCabin(ac, source) {
       const sampleRate = ac.sampleRate;
       const gain = (v = 1) => {
@@ -64236,12 +64274,30 @@ dialog.wide{width:min(948px,96vw)}
       stereo.channelCount = 2;
       stereo.channelCountMode = "explicit";
       const eq = bands.map(([, hz, type]) => filter(type, hz, 1.05));
-      const box = filter("peaking", 116, 1.14);
+      const box = filter("peaking", 116, 1.14), door = filter("peaking", 520, 0.9), thin = filter("lowshelf", 330);
+      thin.gain.value = -5;
+      // An old door speaker behind plastic trim: boxy, hollow in the middle, a little honky.
+      const tone = [[380, 4, 1.6], [1150, -4, 1.2], [2700, 3, 1.8]].map(([hz, dB, q]) => {
+        const a = filter("peaking", hz, q);
+        a.gain.value = dB;
+        return a;
+      });
       const equalized = wire(stereo, ...eq);
-      const cabin = wire(equalized, filter("highpass", 42, -1), box, filter("lowpass", 15300, -1));
+      const cabin = wire(equalized, filter("highpass", 42, -1), box, door, thin, ...tone, filter("lowpass", 7500, -2));
       const sides = ac.createChannelSplitter(2), pair = ac.createChannelMerger(2);
       cabin.connect(sides);
-      const front = [], rear = [];
+      const front = [], rear = [], seated = gain(0.62);
+      const speakers = speakerSpots.map(([x, y, z]) => {
+        const node = ac.createPanner();
+        node.panningModel = "HRTF";
+        node.rolloffFactor = 0;
+        node.positionX.value = x;
+        node.positionY.value = y;
+        node.positionZ.value = z;
+        node.connect(seated);
+        return { node, x, z };
+      });
+      let facing = 0;
       for (let i = 0; i < 2; i++) {
         const channel = gain();
         sides.connect(channel, i);
@@ -64249,28 +64305,17 @@ dialog.wide{width:min(948px,96vw)}
         const back = wire(channel, filter("lowpass", 5500, -2), delay((i ? 1.76 : 1.43) / 0.343), gain());
         front.push(near);
         rear.push(back);
-        for (const path of [near, back]) {
+        [near, back].forEach((path, row) => {
           path.connect(pair, 0, i);
-          wire(path, filter("lowpass", 2450, -2), delay(0.41), gain(0.13)).connect(pair, 0, 1 - i);
-        }
-      }
-      const impulse = ac.createBuffer(2, Math.ceil(sampleRate * 0.105), sampleRate);
-      for (let i = 0; i < 2; i++) {
-        const b = impulse.getChannelData(i);
-        const taps = i ? [[2.6, 0.47], [4.8, -0.35], [7.1, 0.29], [11.3, 0.19], [16, -0.12]] : [[1.8, 0.46], [4.1, -0.38], [6.5, 0.27], [9.2, 0.22], [14.5, -0.13]];
-        for (const [ms, v] of taps) b[Math.round(sampleRate * ms / 1e3)] = v;
-        let seed = 2147 + i;
-        for (let j = Math.ceil(sampleRate * 9e-3); j < b.length; j++) {
-          seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
-          b[j] += (seed / 2147483648 - 1) * 0.025 * Math.sqrt(48e3 / sampleRate) * Math.exp(-(j / sampleRate - 9e-3) * 62);
-        }
+          path.connect(speakers[i + row * 2].node);
+        });
       }
       const ir = ac.createConvolver();
       ir.normalize = false;
-      ir.buffer = impulse;
-      const reflection = wire(pair, filter("highpass", 155, -2), filter("lowpass", 5400, -3), ir, gain(0));
+      ir.buffer = cabinEcho(ac);
+      const reflection = wire(pair, filter("highpass", 220, -2), filter("lowpass", 5400, -3), ir, gain(0));
       const spatial = gain(), dry = gain(0), bus = gain(), split = ac.createChannelSplitter(2), join = ac.createChannelMerger(2);
-      wire(pair, spatial, bus);
+      wire(seated, spatial, bus);
       reflection.connect(spatial);
       const mono = gain();
       mono.channelCount = 1;
@@ -64370,6 +64415,16 @@ dialog.wide{width:min(948px,96vw)}
         ac,
         level,
         impactLevel,
+        // Keeps every speaker bolted to the car while the driver's head turns.
+        look(yaw, when) {
+          if (Math.abs(yaw - facing) < 4e-3) return;
+          facing = yaw;
+          const c = Math.cos(yaw), s = Math.sin(yaw);
+          for (const { node, x, z } of speakers) for (const [param, v] of [[node.positionX, x * c - z * s], [node.positionZ, x * s + z * c]]) {
+            if (when === void 0) param.value = v;
+            else param.setValueAtTime(v, when);
+          }
+        },
         volume(value, instant = false) {
           set(output.gain, value * 0.5, instant);
           set(pressure.gain, value, instant);
@@ -64377,6 +64432,7 @@ dialog.wide{width:min(948px,96vw)}
         tune(p, bypass, instant = false) {
           eq.forEach((node, i) => set(node.gain, p[bands[i][0]], instant));
           set(box.gain, p.body * 0.055, instant);
+          set(door.gain, p.body * 0.045, instant);
           set(woofer.gain, -1.69 * p.sub / 100, instant);
           set(sensitivity.gain, 2.52 * Math.pow(6, (50 - p.threshold) / 100), instant);
           set(trim.gain, p.rattle * 0.0175, instant);
@@ -64393,14 +64449,16 @@ dialog.wide{width:min(948px,96vw)}
         }
       };
     }
-    let engine = null, settings = { ...factory }, unprocessed = false, volume = 0.36;
+    let headYaw = 0, engine = null, settings = { ...factory }, unprocessed = false, volume = 0.36;
     function enableAudio() {
       if (!engine) {
-        const ac = new window.AudioContext({ latencyHint: "interactive" });
+        // Browsers make 3D speakers louder at higher sample rates, so the stereo always runs at the recorder's 48 kHz.
+        const ac = new window.AudioContext({ latencyHint: "interactive", sampleRate: 48e3 });
         const input = ac.createGain();
         try {
           const graph = createCabin(ac, input);
           graph.tune(settings, unprocessed, true);
+          graph.look(headYaw);
           graph.volume(muted ? 0 : volume, true);
           ac.createMediaElementSource(audio).connect(input);
           engine = graph;
@@ -65060,6 +65118,11 @@ dialog.wide{width:min(948px,96vw)}
         draw();
       },
       cabinForMovie: createCabin,
+      // Tells the stereo which way the driver is looking.
+      look(yaw) {
+        headYaw = yaw;
+        engine?.look(yaw);
+      },
       captureMusic() {
         const item = items(), on = playing();
         const elapsed = performance.now() - start, cycle = (letters.length + 3) * 340 + 1450;
@@ -65070,6 +65133,7 @@ dialog.wide{width:min(948px,96vw)}
           position: audio.currentTime,
           volume,
           settings,
+          yaw: headYaw,
           processed: !!engine && !unprocessed,
           revision: seq + ":" + seekRevision,
           display: { message: lastText, loaded: !!item, on, off: muted, level: bar.value, peak: crest.value, focus, offset }
