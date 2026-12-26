@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v100 · Pioneer</title>
+<title>−34° · Ралли и спринт · v101 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -1927,6 +1927,27 @@ html:lang(ar) #driveModes{direction:rtl}
  .touchAxis:not(.engaged) .axisFill{transition:height .1s ease-out,left .1s ease-out,width .1s ease-out}
 }
 
+/* A landscape tab can be much shorter than the physical screen. Use the
+   same bounds in the editor and in a race so saved placements still match. */
+@media(orientation:landscape) and (max-height:310px){
+ .handheld .north{--touchTop:clamp(94px,calc(100dvh - var(--edgeT) - var(--edgeB) - 106px),158px)}
+ /* In an exceptionally short tab preserve a usable row below the HUD. */
+ .handheld .north.drive #touchArea{top:max(calc(var(--edgeT) + 52px),min(calc(var(--edgeT) + var(--touchTop)),calc(100dvh - var(--edgeB) - 64px)))}
+ #touchTools{
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;
+   width:min(var(--phone-w),760px);padding:3px 8px;border-radius:12px
+ }
+ .touchHeader{grid-column:1/-1}
+ .touchTitle small{display:none}
+ .touchTitle strong{font-size:14px}
+ #touchTools button{height:36px}
+ .touchRanges,.touchModes{gap:8px;margin:0;padding:0;align-items:center}
+ .touchRanges label{font-size:11px;line-height:14px;min-width:0}
+ .touchRanges label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .touchRanges input{height:27px}
+ #touchTools .touchModes button{padding-inline:6px;gap:4px;font-size:11px;height:40px}
+}
+
 
 /* Centre just the turn cue. A transform here would also move the fixed map. */
 .north.drive #note.sprintNote{
@@ -2486,7 +2507,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v100 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v101 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -62231,7 +62252,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             const baseW = shiftKey(k) ? shiftSize * 1.12 : horizontal ? wheelWidth : vertical ? gasWidth : width;
             const baseH = shiftKey(k) ? shiftSize : vertical ? clamp2(height * 2.35, 120, 188) : height + (k === "KeyW" ? 8 : 0);
             const w2 = clamp2(baseW * scale, horizontal ? 110 : 44, a.width);
-            const h2 = clamp2(baseH * scale, vertical ? 92 : 44, a.height);
+            const h2 = Math.min(a.height, Math.max(vertical ? 92 : 44, baseH * scale));
             boxes[k] = { x: 0, y: a.height - h2, w: w2, h: h2 };
           }
           let start = 0, end = a.width;
@@ -62251,8 +62272,15 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             for (const b of [up, down]) {
               b.x = beside ? cfg.left ? start : end - b.w : brake.x + (brake.w - b.w) / 2;
             }
-            if (!beside) down.y = brake.y - gap - down.h;
-            up.y = down.y - Math.max(5, gap * 0.65) - up.h;
+            const spacing = Math.max(5, gap * 0.65);
+            if (beside && a.height < up.h + down.h + spacing && end - start >= up.w + down.w + spacing) {
+              const left = cfg.left ? start : end - up.w - down.w - spacing;
+              down.x = left;
+              up.x = left + down.w + spacing;
+            } else {
+              if (!beside) down.y = brake.y - gap - down.h;
+              up.y = down.y - spacing - up.h;
+            }
           }
           const placed = [];
           const priority = (k) => (shiftKey(k) ? 2 : 0) + Number(cfg[k].x != null);
@@ -62275,7 +62303,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
               best2 = d;
             }
             if (best2 === Infinity) {
-              if (cfg.steer || cfg.gas) {
+              if (cfg.steer || cfg.gas || a.height < Math.ceil(order.length / 3) * 48 - 4) {
                 const minWidth = (code) => code === "Steer" ? 100 : 44;
                 const sum = (fn) => order.reduce((n, code) => n + fn(code), 0);
                 const spare = a.width - 4 * (order.length - 1) - sum(minWidth);
@@ -62499,8 +62527,23 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             select(selected);
           } else if (manualShift || !unchanged(saved)) apply();
         };
-        watchWindow("resize", () => {
+        let viewWidth = innerWidth, landscapeView = innerWidth > innerHeight;
+        function releaseTouches() {
           centerAxes();
+          for (const [code, el] of originals) {
+            if (el.dataset.pointer == null) continue;
+            const id = Number(el.dataset.pointer);
+            delete el.dataset.pointer;
+            keys.delete(code);
+            el.classList.remove("down");
+            if (el.hasPointerCapture(id)) el.releasePointerCapture(id);
+          }
+        }
+        watchWindow("resize", () => {
+          const wide = innerWidth > innerHeight;
+          if (wide !== landscapeView && viewWidth !== innerWidth) releaseTouches();
+          viewWidth = innerWidth;
+          landscapeView = wide;
           refreshLayout();
         });
         const cancelGesture = () => {
@@ -62516,7 +62559,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           ro.observe(stage);
           lifetime.signal.addEventListener("abort", () => ro.disconnect(), { once: true });
         }
-        return { apply, axes, clear: centerAxes, labels, get steering() {
+        return { apply, axes, clear: releaseTouches, labels, get steering() {
           return owners.has("Steer");
         } };
       }, deviceToken = function(p) {
