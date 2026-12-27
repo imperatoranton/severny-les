@@ -1,30 +1,30 @@
-# Развитие −34°
+# −34° Roadmap
 
-## Уже в игре
+## Already in the game
 
-- **Бесконечное ралли** с общим рейтингом по дистанции.
-- **Спринт на 2,5 км** с подсказками о поворотах и сравнением промежуточного времени с личным результатом.
-- **Сенсорное управление** с настройкой расположения кнопок.
-- **Магнитола** для локальной музыки и запись заезда.
+- **Endless Rally** with a shared distance leaderboard.
+- **2.5 km Sprint** with turn hints and split-time comparisons against your personal best.
+- **Touch controls** with configurable button placement.
+- **Radio** for local music and run recording.
 
-## Оптимизация для разных устройств
+## Optimization for different devices
 
-Приветствуются идеи, как сделать игру плавнее на телефонах, планшетах, ноутбуках и настольных компьютерах. Особенно полезны решения, которые сохраняют видимость дороги и поворотов в снегу.
+Ideas for making the game smoother on phones, tablets, laptops, and desktop computers are welcome. Solutions that preserve visibility of the road and turns in snow are especially useful.
 
-- **Плавность.** Подбирать разрешение, дальность прорисовки и количество снежинок под возможности устройства. Следить за рывками во время поворотов.
-- **Загрузка и память.** Сократить время до старта заезда и расход памяти при долгой игре.
-- **Нагрев и заряд.** Проверить, помогает ли ограничение частоты кадров снизить нагрев и расход батареи без заметной задержки управления.
+- **Smoothness.** Adjust resolution, draw distance, and snowflake count to the device’s capabilities. Watch for stutters while turning.
+- **Loading and memory.** Reduce the time before a run starts and memory usage during long play sessions.
+- **Heat and battery.** Check whether limiting the frame rate reduces heat and battery drain without noticeable input lag.
 
-Если предлагаешь улучшение, укажи модель устройства, браузер и настройки графики. По возможности сравни один и тот же участок трассы до и после изменения. Расскажи, что стало лучше и как изменилась картинка.
+When suggesting an improvement, include the device model, browser, and graphics settings. If possible, compare the same section of track before and after the change. Explain what improved and how the visuals changed.
 
-## Другие идеи на обсуждение
+## Other ideas for discussion
 
-| Направление | Что проверить до включения |
+| Area | What to check before enabling |
 | --- | --- |
-| Новые машины и салоны | Права на модели, обзор дороги, размер загрузки и частоту кадров на телефоне |
-| Новые трассы | Видимость поворотов в снегу и сопоставимость результатов |
-| Улучшения управления | Удобство на разных экранах, возможность пользоваться педалями и рулём одновременно |
+| New cars and interiors | Model rights, road visibility, download size, and frame rate on phones |
+| New tracks | Turn visibility in snow and comparability of results |
+| Control improvements | Ease of use on different screens and the ability to use pedals and steering simultaneously |
 
-Это темы для обсуждения. Сроки и состав следующей версии пока открыты.
+These topics are open for discussion. The timeline and contents of the next version are not yet set.
 
-[Предложить идею](https://github.com/imperatoranton/severny-les/issues) · [Посмотреть изменения](https://github.com/imperatoranton/severny-les/pulls)
+[Suggest an idea](https://github.com/imperatoranton/severny-les/issues) · [View changes](https://github.com/imperatoranton/severny-les/pulls)

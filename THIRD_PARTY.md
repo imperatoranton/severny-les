@@ -1,10 +1,10 @@
-# Сторонние компоненты
+# Third-party components
 
-Лицензии ниже относятся к указанным библиотекам и материалам. Условия для оригинальных частей игры приведены в [LICENSE](LICENSE). При распространении компонентов сохраняйте их уведомления об авторских правах и тексты лицензий.
+The licenses below apply to the listed libraries and materials. The terms for the game’s original components are provided in [LICENSE](LICENSE). When distributing these components, retain their copyright notices and license texts.
 
 ## [Three.js r187](https://github.com/mrdoob/three.js/tree/r187)
 
-Библиотека трёхмерной графики встроена во все три HTML-файла.
+The 3D graphics library is embedded in all three HTML files.
 
 ```text
 The MIT License
@@ -32,7 +32,7 @@ THE SOFTWARE.
 
 ## [flag-icons 7.9.0](https://github.com/lipis/flag-icons/tree/v7.9.0)
 
-В `minus-34.html` использованы изображения флагов в формате WebP, 96 × 72 пикселя.
+`minus-34.html` uses WebP flag images measuring 96 × 72 pixels.
 
 ```text
 The MIT License (MIT)
