@@ -1,81 +1,81 @@
 # −34° · Endless Rally
 
-В **бесконечном ралли** попробуй проехать как можно дальше по заснеженному лесу. В **спринте** выбери трассу и улучши своё время.
+In **Endless Rally**, try to drive as far as possible through the snowy forest. In **Sprint**, choose a track and improve your time.
 
-| Трасса | Длина | Зачёт |
+| Track | Length | Leaderboard |
 | --- | --- | --- |
-| Зимняя ночь | 2,5 км | Прежний зимний спринт со всеми его рекордами |
-| Лесной пожар | 2,28 км | Отдельная таблица. После финиша нажми C или «Просто ехать дальше» для свободной езды |
+| Winter Night | 2.5 km | The previous winter sprint, with all its records |
+| Forest Fire | 2.28 km | Separate leaderboard. After finishing, press C or “Keep driving” for free driving |
 
-Открой **Таблица рекордов → Спринт**. На широком экране оба зачёта видны рядом. На телефоне нажми на кадр нужной трассы. Сервер проверяет запись управления до финиша. Свободная езда за финишем не меняет время спринта.
+Open **Leaderboards → Sprint**. On a wide screen, both leaderboards are visible side by side. On a phone, tap the image of the track you want. The server verifies the control recording up to the finish. Free driving after the finish does not change the sprint time.
 
-**[Играть в браузере](https://imperatoranton.github.io/severny-les/minus-34.html)** · [Страница на itch.io](https://imperatoranton.itch.io/minus-34) · [Сообщить об ошибке](https://github.com/imperatoranton/severny-les/issues/new)
+**[Play in the browser](https://imperatoranton.github.io/severny-les/minus-34.html)** · [itch.io page](https://imperatoranton.itch.io/minus-34) · [Report a bug](https://github.com/imperatoranton/severny-les/issues/new)
 
-![Вид из салона на заснеженную дорогу и фонарь. Мобильное управление в версии 87](drive-v87.jpg)
+![View from the cockpit of a snowy road and a lamp post. Mobile controls in version 87](drive-v87.jpg)
 
-## Запуск
+## Getting started
 
-Выбери режим и нажми **W** или экранную педаль газа. Для локальной игры открой `minus-34.html` в браузере с поддержкой WebGL 2. Сборка не требуется. Для общих таблиц рекордов нужно подключение к сети.
+Choose a mode and press **W** or the on-screen accelerator pedal. For local play, open `minus-34.html` in a browser with WebGL 2 support. No build step is required. A network connection is needed for shared leaderboards.
 
-| Действие | Управление |
+| Action | Controls |
 | --- | --- |
-| Газ / тормоз | W / S или ↑ / ↓ |
-| Руль | A и D или ← и → |
-| Ручник | Пробел |
-| Передача выше / ниже | U (Г) / J (О) по умолчанию в ручном режиме |
-| Осмотреться | Зажать кнопку мыши и потянуть |
-| Дворники | E |
-| Скрыть или вернуть интерфейс | H |
-| Записать заезд | V |
-| Вернуться на старт | R |
-| Пауза и настройки | Esc |
+| Accelerator / brake | W / S or ↑ / ↓ |
+| Steering | A and D or ← and → |
+| Handbrake | Space |
+| Shift up / down | U (Г) / J (О) by default in manual mode |
+| Look around | Hold the mouse button and drag |
+| Wipers | E |
+| Hide or restore the interface | H |
+| Record a run | V |
+| Return to the start | R |
+| Pause and settings | Esc |
 
-## Ручная коробка на клавиатуре и телефоне
+## Manual transmission on keyboard and phone
 
-По умолчанию передачи переключаются автоматически. Чтобы переключать передачи вручную, включи **«Ручная коробка»** в главном меню или на паузе. Руль и педаль сцепления для этого не нужны. Режим и выбранные клавиши сохраняются на устройстве и действуют в бесконечном ралли и обоих спринтах, включая «Лесной пожар».
+By default, gears shift automatically. To shift manually, enable **“Manual transmission”** in the main menu or while paused. You do not need a steering wheel or clutch pedal. The mode and selected keys are saved on the device and apply to Endless Rally and both sprints, including “Forest Fire.”
 
-- **Клавиатура** — U (Г) повышает передачу, J (О) понижает. Чтобы сменить клавиши, открой **«Настройки» → «Управление»**, нажми «Передача выше» или «Передача ниже» и выбери свободную клавишу. Esc отменяет назначение. Кнопка «По умолчанию» возвращает U и J.
-- **Телефон** — нажимай «+» или «−» рядом с ручником. В паузе открой **«Управление на экране»**, чтобы переместить кнопки, изменить их размер и прозрачность. Во время настройки панель становится полупрозрачной.
+- **Keyboard** — U (Г) shifts up and J (О) shifts down. To change the keys, open **“Settings” → “Controls,”** select “Shift up” or “Shift down,” and press an unused key. Esc cancels the assignment. The “Default” button restores U and J.
+- **Phone** — tap “+” or “−” next to the handbrake. While paused, open **“On-screen controls”** to move the buttons and change their size and opacity. The panel becomes semi-transparent during setup.
 
-Одно нажатие меняет передачу на одну ступень. Дождись завершения переключения. Если после понижения обороты будут слишком высокими, передача останется прежней.
+Each press changes the gear by one step. Wait for the shift to finish. If the revs would be too high after a downshift, the gear remains unchanged.
 
-**Смена направления на ходу.** В ручном режиме можно перейти с первой на заднюю через нейтраль (1 → N → R) двумя нажатиями J или «−». Для перехода обратно (R → N → 1) дважды нажми U или «+». Порог для включения противоположной передачи — 25 км/ч вдоль машины. Боковое скольжение в этот порог не входит. Если едешь быстрее, коробка останется на нейтрали. Сбрось скорость и повтори переключение.
+**Changing direction while moving.** In manual mode, you can shift from first to reverse through neutral (1 → N → R) by pressing J or “−” twice. To shift back (R → N → 1), press U or “+” twice. The threshold for engaging the opposite gear is 25 km/h along the car’s direction. Lateral sliding does not count toward this threshold. If you are moving faster, the transmission remains in neutral. Slow down and try again.
 
-После переключения машина продолжает катиться по инерции. Нажми W или «Газ», чтобы колёса потянули в выбранную сторону. Как быстро машина сменит направление, зависит от газа и сцепления с дорогой. S или «Тормоз» всегда тормозит.
+After shifting, the car continues rolling under inertia. Press W or “Accelerator” to make the wheels pull in the selected direction. How quickly the car changes direction depends on the accelerator and road grip. S or “Brake” always brakes.
 
-**На автомате** для заднего хода по-прежнему нужно остановиться и удерживать тормоз.
+**In automatic mode,** you still need to stop and hold the brake to reverse.
 
-## Руль на ПК
+## Steering wheel on PC
 
-Выбери бесконечное ралли или «Зимнюю ночь», открой паузу и выбери **Управление → Руль**. Это можно сделать ещё до нажатия на газ.
+Choose Endless Rally or “Winter Night,” open the pause menu, and select **Controls → Steering wheel**. You can do this before pressing the accelerator.
 
-- **Обычный.** Установи в драйвере 360° от упора до упора, выровняй руль и отпусти педали. Нажми кнопку на руле, запусти настройку и следуй подсказкам для руля, газа и тормоза. Оставь автомат или назначь две кнопки руля для повышения и понижения передач. Нажми **Применить**. Действуют обычная физика машины и помощь в поворотах. Калибровка сохраняется, после перезагрузки страницы нужно снова выбрать руль. Для выхода выбери клавиатуру или геймпад.
-- **Симуляция.** Открывает отдельную версию с расширенными настройками. Переход завершает текущий заезд и сохраняет выбранную трассу.
+- **Standard.** Set the driver to 360° lock-to-lock, center the wheel, and release the pedals. Press a button on the wheel, start setup, and follow the prompts for the wheel, accelerator, and brake. Keep automatic shifting or assign two wheel buttons for shifting up and down. Press **Apply**. Standard car physics and cornering assistance are enabled. Calibration is saved; after reloading the page, you must select the wheel again. To exit, select the keyboard or gamepad.
+- **Simulation.** Opens a separate version with advanced settings. Switching versions ends the current run and saves the selected track.
 
-### Настройки симуляции
+### Simulation settings
 
-На компьютере открой [версию для руля](https://imperatoranton.github.io/severny-les/wheel-beta.html?setup=1). Нажми кнопку на руле, отпусти педали и пройди автоопределение. Для педали или кнопки сцепления включи «Сцепление». В разделе «Физика» укажи угол от упора до упора, как в драйвере. Выбери «Классика» или «Симуляция», настрой коробку и влияние колеи. Нажми **Применить**, затем начни новый заезд.
+On a computer, open the [steering-wheel version](https://imperatoranton.github.io/severny-les/wheel-beta.html?setup=1). Press a button on the wheel, release the pedals, and complete auto-detection. Enable “Clutch” for a clutch pedal or button. In “Physics,” enter the lock-to-lock angle used by the driver. Choose “Classic” or “Simulation,” then configure the transmission and the effect of ruts. Press **Apply**, then start a new run.
 
-- **G** открывает настройки руля во время заезда. Их также можно открыть на паузе. Кнопка **В обычную игру** возвращает к выбору режима. При переходе между версиями текущий заезд завершается.
-- Силовая отдача экспериментальная, только для совместимой MOZA R3 на ПК в Chrome или Edge. Включается отдельно. **F8** аварийно отключает отдачу.
-- У обоих вариантов игры общие таблицы ралли и зимнего спринта. Для публикации выбери имя и разреши публикацию в профиле. Для проверки спринта сервер получает запись управления и параметры физики. Гостевые результаты остаются на устройстве.
-- Для локального запуска держи оба HTML-файла в одной папке. Общий рейтинг доступен на официальной странице игры.
+- **G** opens the steering-wheel settings during a run. You can also open them while paused. The **Back to regular game** button returns to mode selection. Switching between versions ends the current run.
+- Force feedback is experimental and available only for a compatible MOZA R3 on PC in Chrome or Edge. It must be enabled separately. **F8** disables force feedback immediately.
+- Both game versions share the rally and winter sprint leaderboards. To publish a result, choose a name and allow publication in your profile. To verify a sprint, the server receives the control recording and physics parameters. Guest results remain on the device.
+- For local play, keep both HTML files in the same folder. The shared leaderboard is available on the official game page.
 
-## Версии
+## Versions
 
-Игра начиналась под названием «Северный лес». Оно сохранилось в адресе репозитория и ранних версиях.
+The game began under the name “Severny Les.” The name remains in the repository address and early versions.
 
-| Файл | Назначение |
+| File | Purpose |
 | --- | --- |
-| [minus-34.html](minus-34.html) | Основная версия −34° для компьютера и телефона |
-| [wheel-beta.html](wheel-beta.html) | Режим руля на компьютере с общим рейтингом |
-| [index.html](index.html) | Старый адрес v42 открывает основную версию |
-| [iphone-44.html](iphone-44.html) | Старый адрес v44 для iPhone открывает основную версию |
+| [minus-34.html](minus-34.html) | Main −34° version for computer and phone |
+| [wheel-beta.html](wheel-beta.html) | Steering-wheel mode on computer with a shared leaderboard |
+| [index.html](index.html) | The old v42 address opens the main version |
+| [iphone-44.html](iphone-44.html) | The old v44 address for iPhone opens the main version |
 
-[История изменений](https://github.com/imperatoranton/severny-les/commits/main/) · [Развитие игры](ROADMAP.md) · [Как предложить изменение](CONTRIBUTING.md)
+[Changelog](https://github.com/imperatoranton/severny-les/commits/main/) · [Game roadmap](ROADMAP.md) · [How to propose a change](CONTRIBUTING.md)
 
-## Использование игры
+## Use of the game
 
-Автор проекта — [imperatoranton](https://github.com/imperatoranton). Делитесь ссылкой на игру. Форки на GitHub регулируются условиями платформы. Для размещения копии игры на другом сайте, публикации модифицированной сборки, продажи или использования оригинальных материалов в другом проекте запросите письменное разрешение правообладателя.
+The project author is [imperatoranton](https://github.com/imperatoranton). Share a link to the game. GitHub forks are governed by the platform’s terms. To host a copy of the game on another website, publish a modified build, sell it, or use original materials in another project, request written permission from the rights holder.
 
-[Условия использования](LICENSE) · [Сторонние компоненты](THIRD_PARTY.md)
+[Terms of use](LICENSE) · [Third-party components](THIRD_PARTY.md)

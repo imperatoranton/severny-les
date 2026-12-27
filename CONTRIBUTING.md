@@ -1,19 +1,19 @@
-# Как помочь проекту
+# How to contribute
 
-## Ошибка или идея
+## Bug or idea
 
-[Открой задачу](https://github.com/imperatoranton/severny-les/issues/new). Укажи версию игры, устройство, браузер и режим заезда. Для ошибки опиши, как её повторить, чего ты ожидал и что увидел. Для проблемы с управлением пригодится короткая запись экрана.
+[Open an issue](https://github.com/imperatoranton/severny-les/issues/new). Include the game version, device, browser, and run mode. For a bug, describe how to reproduce it, what you expected, and what you saw. A short screen recording is useful for control issues.
 
-## Изменение кода
+## Code changes
 
-1. Проверь [открытые задачи](https://github.com/imperatoranton/severny-les/issues) и [предложенные изменения](https://github.com/imperatoranton/severny-les/pulls). Перед крупной работой над машиной, трассой или физикой лучше обсудить идею.
-2. Создай форк на GitHub и отдельную ветку. Основная сборка находится в `minus-34.html`. По возможности оставь старые тестовые сборки без изменений.
-3. В описании pull request объясни, что изменилось и как это проверить. Проверь старт заезда, паузу и возврат на старт. Перечисли устройства и режимы, которые удалось проверить.
-4. Для своего кода, моделей, графики и звуков укажи в описании pull request, разрешаешь ли ты команде проекта дорабатывать их и распространять в составе бесплатных и платных версий игры. Напиши, как указать твоё авторство. Права на твою работу остаются у тебя.
-5. Если используешь чужой код, библиотеку или другие материалы, укажи автора, ссылку на источник и лицензию или условия полученного разрешения. Для новых библиотек, графики, звуков и моделей укажи также, насколько изменился размер сборки.
+1. Check the [open issues](https://github.com/imperatoranton/severny-les/issues) and [proposed changes](https://github.com/imperatoranton/severny-les/pulls). Discuss the idea first before undertaking substantial work on a car, track, or physics.
+2. Create a GitHub fork and a separate branch. The main build is in `minus-34.html`. Where possible, leave older test builds unchanged.
+3. In the pull request description, explain what changed and how to test it. Check starting a run, pausing, and returning to the start. List the devices and modes you were able to test.
+4. For your code, models, graphics, and sounds, state in the pull request description whether you allow the project team to modify and distribute them as part of free and paid versions of the game. Explain how you would like to be credited. You retain the rights to your work.
+5. If you use someone else’s code, library, or other materials, provide the author, source link, and license or terms of the permission you received. For new libraries, graphics, sounds, and models, also state how much the build size changed.
 
-## Моды и публикация
+## Mods and publishing
 
-Форк на GitHub позволяет показать предложенное изменение. Для отдельного релиза мода с кодом или материалами игры сначала согласуй условия с правообладателями. В запросе укажи, что хочешь использовать, где разместишь сборку и будет ли она платной. Не публикуй в задаче личные данные или ключи доступа.
+A GitHub fork lets you demonstrate a proposed change. For a separate release of a mod containing game code or materials, agree on terms with the rights holders first. In your request, state what you want to use, where you will host the build, and whether it will be paid. Do not post personal data or access keys in an issue.
 
-[Условия использования игры](LICENSE) · [Лицензии сторонних компонентов](THIRD_PARTY.md)
+[Game terms of use](LICENSE) · [Third-party component licenses](THIRD_PARTY.md)
