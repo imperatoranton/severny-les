@@ -13,7 +13,7 @@ Drive as far as you can through a snowy forest in the **endless rally**, or pick
 | Track | Length | Ranking |
 | --- | --- | --- |
 | Winter night | 2.5 km | The original winter sprint with all its records |
-| Forest fire | 2.28 km | Separate table. After the finish, press C or "Just keep driving" for a free drive |
+| Forest fire | 2.28 km | Separate table. After the finish, press C or "Keep driving" for a free drive |
 
 Open **Leaderboard → Sprint** to see both rankings. On a phone, tap the picture of the track you want. The server checks a recording of your controls up to the finish. Driving on after the finish doesn't change your sprint time.
 
@@ -47,7 +47,7 @@ The server is open to everyone on your network while its window is open. Without
 
 ### Keyboard
 
-During a run, press **Esc → Controls**, choose an action and press the new key. If the key is taken, the game shows what it does and offers to swap the two. **Esc** cancels, and **Reset all** restores the defaults. The rally and both sprints share one layout.
+During a run, press **Esc → Controls**, choose an action and press the new key. If the key is taken, the game shows what it does and offers **Swap keys**. **Esc** cancels, and **Reset all** restores the defaults. The rally and both sprints share one layout.
 
 | Action | Default |
 | --- | --- |
@@ -59,7 +59,7 @@ During a run, press **Esc → Controls**, choose an action and press the new key
 | Wipers | E |
 | Hide or show the interface | H |
 | Windshield phone (computer only) | T |
-| Zoom in on the phone or return to the road | Y, or click the phone screen and "Back to the road" |
+| Zoom in on the phone or return to the road | Y, or click the phone screen and "Drive" |
 | Hide or show the tab video | Shift + the phone zoom key |
 | Record the run | V |
 | Return to the start. In the Forest fire free drive, return to the roadside | R |
@@ -70,13 +70,13 @@ During a run, press **Esc → Controls**, choose an action and press the new key
 
 The phone is off by default. Press **T** or turn it on in the settings. Press **Y** or click its screen to use it. The car and the timer stop, while the wipers, video and sound keep running.
 
-In desktop Chrome you can choose **YouTube**, paste a link or ID and open the video in a separate tab. Return to the game, press **Video + sound** and select that tab with audio sharing turned on. For a tab that is already open, choose **AUX**. A sound-only mode is there too.
+In desktop Chrome you can choose **YouTube**, paste a link or ID and open the video in a separate tab. Return to the game, press **Video + audio** and select that tab with audio sharing turned on. For a tab that is already open, choose **AUX**. A sound-only mode is there too.
 
 The whole selected tab may be visible while you share it. Hide the picture with **Shift + Y** before you change pages. Tab video and sound aren't included in run recordings. Phones and tablets don't have the windshield phone, but the Pioneer stereo and local music still work.
 
 ### Manual gearbox
 
-Gears shift automatically by default. Turn on **Manual gearbox** in the main menu or on the pause screen to shift yourself. No wheel or clutch pedal is needed.
+Gears shift automatically by default. Turn on **Manual shifting** in the main menu or on the pause screen to shift yourself. No wheel or clutch pedal is needed.
 
 - **Keyboard.** U shifts up and J shifts down.
 - **Phone.** Tap "+" or "−" next to the handbrake. You can move and resize the buttons in the on-screen controls settings on the pause screen.
@@ -87,7 +87,7 @@ Each press moves one gear. If a downshift would over-rev the engine, the gear st
 
 Choose the endless rally or Winter night, pause and open **Controls → Steering wheel**.
 
-- **Normal.** Set 360° lock to lock in the driver, center the wheel and release the pedals. Press a button on the wheel, start the setup and follow the prompts. Press **Apply**. The calibration is saved, but you need to select the wheel again after reloading the page.
+- **Standard.** Set 360° lock to lock in the driver, center the wheel and release the pedals. Press a button on the wheel, start the setup and follow the prompts. Press **Apply**. The calibration is saved, but you need to select the wheel again after reloading the page.
 - **Simulation.** Opens a separate version, `wheel-beta.html`, with more settings for the clutch, steering angle, physics and gearbox. Keep both HTML files in the same folder. **G** opens the wheel settings while driving.
 
 Force feedback is experimental and works only with a compatible MOZA R3 in Chrome or Edge on a computer. **F8** turns it off in an emergency.
