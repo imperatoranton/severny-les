@@ -9,7 +9,7 @@
 
 Открой **Таблица рекордов → Спринт**. На широком экране оба зачёта видны рядом. На телефоне нажми на кадр нужной трассы. Сервер проверяет запись управления до финиша. Свободная езда за финишем не меняет время спринта.
 
-**[Играть в браузере](https://imperatoranton.github.io/severny-les/minus-34.html)** · [Страница на itch.io](https://imperatoranton.itch.io/minus-34) · [Сообщить об ошибке](https://github.com/imperatoranton/severny-les/issues/new)
+**[Играть в браузере](https://imperatoranton.github.io/severny-les/minus-34.html)** ·
 
 ![Вид из салона на заснеженную дорогу и фонарь. Мобильное управление в версии 87](drive-v87.jpg)
 
